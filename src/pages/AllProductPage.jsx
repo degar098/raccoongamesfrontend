@@ -82,8 +82,8 @@ function AllProductPage() {
                                     </div>
                                 )
                                 : (
-                                    // Con pocos resultados no se estiran, una sola tarjeta de orilla a orilla se ve mal
-                                    <div className={`rejilla [--minimo:16rem] ${total < 4 ? 'rejilla-fija' : ''}`}>
+                                    // Al filtrar quedan pocos y no se estiran, una sola tarjeta de orilla a orilla se ve mal
+                                    <div className={`rejilla [--minimo:16rem] ${filtrando && total < 4 ? 'rejilla-fija' : ''}`}>
                                         { games.map((game) => <GameCard game={game} key={game.key} onAgregar={celebrar} />) }
                                     </div>
                                 )
