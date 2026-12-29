@@ -91,8 +91,8 @@ function CodesPage() {
   const codigos = filtro === 'todos' ? data.codigos : data.codigos.filter((c) => c.estado === filtro);
 
   return (
-    <div className='mx-auto flex max-w-2xl flex-col gap-7'>
-      <div>{volver}</div>
+    <div className='grid items-start gap-7 lg:grid-cols-2'>
+      <div className='lg:col-span-2'>{volver}</div>
       <section className='pixel bg-panel p-6 sm:p-8'>
         <div className='mb-5 flex items-start justify-between gap-4'>
           <div>

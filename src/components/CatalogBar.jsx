@@ -34,7 +34,7 @@ function CatalogBar() {
   };
 
   return (
-    <div className='flex flex-wrap items-stretch justify-between border-t-3 border-linea'>
+    <div className='flex flex-wrap items-stretch justify-between border-t-3 border-linea sm:px-[calc(var(--margen)-1.25rem)]'>
       <div className='grid grow grid-cols-2 sm:flex sm:grow-0'>
         {
           PLATAFORMAS_BARRA.map((p) => {

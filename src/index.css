@@ -21,7 +21,10 @@
     --rojo: #b8292f;
     --rojo-sombra: #8a1c21;
     --aviso: #8a5a00;
+    --margen: 1rem;
 }
+@media (width >= 40rem) { :root { --margen: 1.5rem; } }
+@media (width >= 64rem) { :root { --margen: 2rem; } }
 .dark {
     color-scheme: dark;
     --fondo: #1a1d2e;
@@ -73,6 +76,15 @@
 }
 
 @layer components {
+    /* Margen de las páginas. sangrado: lo que sí llega de orilla a orilla */
+    .margen { padding-inline: var(--margen); }
+    .sangrado { margin-inline: calc(var(--margen) * -1); }
+    /* Tantas columnas como quepan, de --minimo o más */
+    .rejilla { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--minimo)), 1fr)); }
+    .rejilla-fija { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--minimo)), 1fr)); }
+    /* 62 / 352 es la proporción del dibujo completo, para no recortarlo en monitores muy anchos */
+    .escena { display: block; width: 100%; height: clamp(14rem, 34vw, max(28rem, 100vw * 62 / 352)); }
+
     /* Borde con las esquinas mordidas: cuatro sombras sin difuminar en vez de border */
     .pixel {
         box-shadow: 0 -3px 0 0 var(--linea), 0 3px 0 0 var(--linea), -3px 0 0 0 var(--linea), 3px 0 0 0 var(--linea);

@@ -18,8 +18,8 @@ export default function Navbar() {
     if (isAuthenticated && isAdmin) return <NavbarAdmin />;
 
     return (
-        <header className='pixel mb-8 bg-panel'>
-            <nav className='flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 py-3 sm:px-5'>
+        <header className='mb-8 border-b-3 border-linea bg-panel'>
+            <nav className='flex flex-wrap items-center justify-between gap-x-4 gap-y-3 margen py-3'>
                 <Marca corta={isAuthenticated} />
                 <SearchBox />
                 <div className='flex flex-wrap items-center gap-x-1 gap-y-2'>

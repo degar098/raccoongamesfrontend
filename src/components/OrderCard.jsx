@@ -97,7 +97,7 @@ function OrderCard({ order }) {
   );
 
   return (
-    <article className='pixel flex min-w-0 flex-col bg-panel p-5'>
+    <article className='pixel @container flex min-w-0 flex-col bg-panel p-5'>
       <div className='mb-5 flex flex-wrap items-baseline justify-between gap-x-4'>
         {/* Los últimos 6 alcanzan para distinguirlos; el id completo queda en el title */}
         <h2 className='text-xl font-semibold' title={order._id}>{p.pedido(order._id.slice(-6).toUpperCase())}</h2>
@@ -126,7 +126,7 @@ function OrderCard({ order }) {
       <div key={activeTab} className='entra grow py-4'>
         {
           activeTab === 'info' && (
-            <dl>
+            <dl className='gap-x-16 @3xl:grid @3xl:grid-cols-2'>
               {
                 isAdmin && order.usuario_id?.username && (
                   <Dato nombre={p.cliente}>{order.usuario_id.username} ({order.usuario_id.email})</Dato>
@@ -160,7 +160,7 @@ function OrderCard({ order }) {
         { activeTab === 'items' && <Juegos order={order} /> }
         {
           activeTab === 'payment' && (
-            <dl>
+            <dl className='gap-x-16 @3xl:grid @3xl:grid-cols-2'>
               <Dato nombre={p.metodo}>{ conTarjeta ? p.tarjeta : order.metodo_pago === 'tienda' ? p.tienda : p.sinMetodo }</Dato>
               { conTarjeta && <Dato nombre={p.terminacion}>{order.tarjeta_ultimos4}</Dato> }
               {
@@ -177,7 +177,7 @@ function OrderCard({ order }) {
         }
         {
           activeTab === 'shipping' && (
-            <dl>
+            <dl className='gap-x-16 @3xl:grid @3xl:grid-cols-2'>
               <Dato nombre={p.destinatario}>{order.nombre_destinatario}</Dato>
               <Dato nombre={t.compra.domicilio}>{order.direccion_envio}</Dato>
               <Dato nombre={t.compra.telefono}>{order.telefono_envio}</Dato>

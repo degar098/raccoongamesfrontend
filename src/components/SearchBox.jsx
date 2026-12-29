@@ -40,7 +40,7 @@ function SearchBox() {
 
   return (
     <form onSubmit={handleSubmit} role='search'
-          className='pixel order-last mx-0.75 flex w-full min-w-0 items-center bg-fondo md:order-none md:w-auto md:max-w-xl md:flex-1'>
+          className='pixel order-last mx-0.75 flex w-full min-w-0 items-center bg-fondo md:order-none md:mx-4 md:w-auto md:flex-1'>
       <button type='submit' aria-label={t.nav.buscar} className='p-2.5 text-suave hover:text-tinta'>
         <Icono nombre='buscar' />
       </button>

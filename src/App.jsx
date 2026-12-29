@@ -26,7 +26,7 @@ import { ToastContainer } from 'react-toastify';
 function Contenido() {
   const { oscuro } = useTema();
   return (
-    <div className='mx-auto flex min-h-screen max-w-7xl flex-col px-4 pt-4 sm:px-6'>
+    <div className='flex min-h-screen flex-col'>
       <Navbar/>
       <ToastContainer
         position='bottom-right'
@@ -35,7 +35,7 @@ function Contenido() {
         toastClassName='pixel'
         theme={oscuro ? 'dark' : 'light'}
       />
-      <main className='flex-1'>
+      <main className='margen flex-1'>
         <Routes>
           <Route path='/' element={<AllProductPage/>}/>
           <Route path='/login' element={<LoginPage/>}/>

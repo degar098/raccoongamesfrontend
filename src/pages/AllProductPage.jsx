@@ -46,10 +46,12 @@ function AllProductPage() {
                 // Al buscar se quita la escena, para que los resultados queden arriba
                 !isAdmin && !filtrando && (
                     <section className="mb-10">
-                        <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl">{t.catalogo.titulo}</h1>
-                        <p className="mt-2 mb-6 max-w-prose text-lg text-suave">{t.catalogo.texto}</p>
-                        <div className="pixel mx-0.75">
-                            <Tienda contento={contento} className="block h-56 w-full sm:h-auto" />
+                        <div className="mb-6 grid items-end gap-x-12 gap-y-2 lg:grid-cols-2">
+                            <h1 className="text-4xl leading-tight font-bold text-balance sm:text-5xl">{t.catalogo.titulo}</h1>
+                            <p className="text-lg text-suave">{t.catalogo.texto}</p>
+                        </div>
+                        <div className="sangrado border-y-3 border-linea">
+                            <Tienda animo={contento ? 'feliz' : 'normal'} className="escena" />
                         </div>
                     </section>
                 )
@@ -75,12 +77,13 @@ function AllProductPage() {
                             )
                             : isAdmin
                                 ? (
-                                    <div className="grid gap-6 lg:grid-cols-2">
+                                    <div className="rejilla [--minimo:26rem]">
                                         { filtered.map((product) => <ProductCard product={product} key={product._id} />) }
                                     </div>
                                 )
                                 : (
-                                    <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+                                    // Con pocos resultados no se estiran, una sola tarjeta de orilla a orilla se ve mal
+                                    <div className={`rejilla [--minimo:16rem] ${total < 4 ? 'rejilla-fija' : ''}`}>
                                         { games.map((game) => <GameCard game={game} key={game.key} onAgregar={celebrar} />) }
                                     </div>
                                 )

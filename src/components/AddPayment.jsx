@@ -78,15 +78,15 @@ function AddPayment() {
 
         {
           esTarjeta ? (
-            <div key='card' className='entra'>
-              <p className='mb-4 flex items-center gap-2 bg-panel2 p-3 text-sm'>
+            <div key='card' className='entra gap-x-4 xl:grid xl:grid-cols-2'>
+              <p className='mb-4 flex items-center gap-2 bg-panel2 p-3 text-sm xl:col-span-2'>
                 <Icono nombre='alerta' /> {t.compra.simulado}
               </p>
               <Campo etiqueta={t.compra.numero} error={errors.cardNumber} inputMode='numeric' autoComplete='off'
                      placeholder='1234 5678 9012 3456'
                      {...conFormato('cardNumber', (v) => soloDigitos(v, 19).match(/.{1,4}/g)?.join(' ') ?? '')} />
               <Campo etiqueta={t.compra.nombreTarjeta} error={errors.cardName} autoComplete='off' {...register('cardName')} />
-              <div className='grid grid-cols-2 gap-4'>
+              <div className='grid grid-cols-2 gap-4 xl:col-span-2'>
                 <Campo etiqueta={t.compra.vence} error={errors.expirationDate} inputMode='numeric' autoComplete='off'
                        placeholder='12/29' maxLength={5}
                        {...conFormato('expirationDate', (v) => {

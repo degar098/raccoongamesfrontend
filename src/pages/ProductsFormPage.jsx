@@ -136,11 +136,24 @@ function ProductsFormPage() {
   };
 
   return (
-    <section className="pixel mx-auto max-w-2xl bg-panel p-6 sm:p-8">
+    <section className="pixel bg-panel p-6 sm:p-8">
       <h1 className="mb-5 text-3xl font-bold">{ isUpdating ? t.actualizar : t.agregar }</h1>
       <Avisos mensajes={productErrors} />
 
       <form onSubmit={onSubmit} noValidate>
+      <div className="grid gap-x-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="mb-6">
+          <p className="mb-1 font-medium">{t.imagen}</p>
+          <label className="pixel mx-0.75 flex h-72 w-[calc(100%-6px)] lg:h-96 cursor-pointer flex-col items-center justify-center gap-2 bg-panel2 p-2 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-5 has-focus-visible:outline-enlace">
+            {
+              selectedImage
+                ? <img src={selectedImage} alt={t.elegirImagen} className="size-full object-contain" />
+                : <><Icono nombre="imagen" size={48} /> {t.elegirImagen}</>
+            }
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleImageChange} />
+          </label>
+        </div>
+        <div>
         <Campo etiqueta={t.titulo} placeholder={t.tituloEjemplo} error={errors.titulo} {...register("titulo")} />
         <Grupo etiqueta={t.descripcion} error={errors.descripcion}>
           {(atributos) => (
@@ -206,17 +219,8 @@ function ProductsFormPage() {
                  {...register("stock", { valueAsNumber: true })} />
         </div>
 
-        <div className="mb-6">
-          <p className="mb-1 font-medium">{t.imagen}</p>
-          <label className="pixel mx-0.75 flex h-52 w-44 cursor-pointer flex-col items-center justify-center gap-2 bg-panel2 p-2 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-5 has-focus-visible:outline-enlace">
-            {
-              selectedImage
-                ? <img src={selectedImage} alt={t.elegirImagen} className="size-full object-contain" />
-                : <><Icono nombre="imagen" size={48} /> {t.elegirImagen}</>
-            }
-            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleImageChange} />
-          </label>
         </div>
+      </div>
 
         <div className="flex flex-wrap justify-end gap-2">
           <button type="button" className="boton" onClick={() => navigate('/products')}>{textos.comun.cancelar}</button>

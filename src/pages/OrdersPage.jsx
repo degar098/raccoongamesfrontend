@@ -50,7 +50,7 @@ function OrdersPage() {
         filtered.length === 0
           ? <p>{t.pedidos.sinEstatus(t.pedidos.estatus[filtro])}</p>
           : (
-            <div className='grid items-start gap-6 lg:grid-cols-2'>
+            <div className='rejilla items-start [--minimo:28rem]'>
               { filtered.map((order) => <OrderCard order={order} key={order._id} />) }
             </div>
           )

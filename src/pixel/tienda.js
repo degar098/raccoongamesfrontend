@@ -1,8 +1,10 @@
-import { circulo, crear, rect, texto } from './lienzo';
+import { circulo, crear, pegar, rect, texto } from './lienzo';
 
-// La tienda por dentro, 176 x 62. Se pinta de atrás hacia adelante, lo último queda encima.
+// La tienda por dentro. El centro mide 176 x 62 y siempre se ve; los lados aparecen en pantallas anchas.
+// Se pinta de atrás hacia adelante, lo último queda encima.
 export const TIENDA_ANCHO = 176;
 export const TIENDA_ALTO = 62;
+export const TIENDA_LADO = 88;
 
 const LUZ = {
     dia: { pared: '#f3dfb4', franja: '#ecd4a2', zoclo: '#c79b62', piso: '#b9855a', junta: '#a5734b', cielo: '#8fd3f7', edificio: '#a9c6d8', ventanas: '#d5e6ee', fondo: '#7a5236', cartel: '#8d6a3a', letra: '#fff1c4' },
@@ -106,6 +108,83 @@ function cartel(l, luz) {
     texto(l, 107, 6, ['.x.x.', 'xxxxx', 'xxxxx', '.xxx.', '..x..'], { x: luz.letra });
 }
 
+function maceta(l) {
+    rect(l, 25, 47, 8, 8, K);
+    rect(l, 26, 48, 6, 6, '#c96f4a');
+    circulo(l, 28, 43, 4, '#23793d');
+    circulo(l, 27, 41, 2, '#3db05c');
+}
+
+function poster(l, x, fondo, dibujo, color) {
+    rect(l, x, 5, 13, 15, K);
+    rect(l, x + 1, 6, 11, 13, fondo);
+    texto(l, x + 3, 9, dibujo, { x: color });
+}
+
+// Tele con un juego de plataformas en pausa
+function tele(l) {
+    rect(l, 46, 22, 36, 21, K);
+    rect(l, 48, 24, 32, 17, '#6cc6ff');
+    rect(l, 51, 26, 7, 2, '#fffdf7');
+    rect(l, 68, 28, 8, 2, '#fffdf7');
+    rect(l, 48, 38, 32, 3, '#3db05c');
+    rect(l, 60, 33, 9, 2, '#a5673f');
+    [61, 64, 67].forEach((x) => rect(l, x, 30, 1, 2, '#f6c445'));
+    rect(l, 53, 34, 3, 4, '#e5484d');
+    rect(l, 53, 33, 3, 1, '#f6c445');
+    rect(l, 62, 43, 4, 2, K);
+    rect(l, 44, 45, 40, 10, K);
+    rect(l, 45, 46, 38, 8, '#a5673f');
+    rect(l, 47, 48, 16, 4, '#6e4631');
+    rect(l, 65, 48, 16, 4, '#6e4631');
+    rect(l, 49, 49, 9, 3, '#d5d8e4');
+    rect(l, 67, 49, 9, 3, '#2d3557');
+    rect(l, 56, 50, 1, 1, '#3db05c');
+    rect(l, 74, 50, 1, 1, '#e5484d');
+}
+
+// Vitrina con consolas y controles
+function vitrina(l) {
+    rect(l, 4, 24, 40, 31, K);
+    rect(l, 5, 25, 38, 21, '#d5eef5');
+    rect(l, 5, 35, 38, 1, '#7fa9bd');
+    rect(l, 5, 46, 38, 8, '#8d5c3f');
+    [[8, '#e5484d'], [20, '#1c6ea4'], [32, '#3db05c']].forEach(([x, c]) => {
+        rect(l, x, 30, 8, 4, c);
+        rect(l, x - 1, 32, 2, 3, c);
+        rect(l, x + 7, 32, 2, 3, c);
+        rect(l, x + 1, 31, 2, 1, '#fffdf7');
+        rect(l, x + 6, 31, 1, 1, '#f6c445');
+    });
+    rect(l, 8, 40, 13, 6, '#2d3557');
+    rect(l, 10, 42, 6, 1, '#6cc6ff');
+    rect(l, 27, 39, 12, 7, '#f1efe6');
+    rect(l, 29, 41, 8, 2, '#a9afc7');
+    // reflejo del vidrio
+    [0, 1, 2, 3, 4].forEach((i) => rect(l, 40 - i, 26 + i, 1, 1, '#fffdf7'));
+}
+
+const CORAZON = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
+const INVASOR = ['.x...x.', '..xxx..', '.x.x.x.', 'xxxxxxx', 'x.xxx.x', '.x...x.'];
+const COPA = ['xxxxxxx', 'x.xxx.x', '.xxxxx.', '...x...', '...x...', '..xxx..'];
+
+const suelto = (dibujar, ...datos) => {
+    const l = crear(TIENDA_ANCHO, TIENDA_ALTO);
+    dibujar(l, ...datos);
+    return l;
+};
+
+function lados(l, luz) {
+    pegar(l, suelto(estante, luz), -130);
+    poster(l, 48, '#7a5296', INVASOR, '#93e2a4');
+    poster(l, 67, '#1c6ea4', COPA, '#f6c445');
+    tele(l);
+    const derecha = TIENDA_LADO + TIENDA_ANCHO;
+    pegar(l, suelto((d) => { poster(d, 8, '#f6c445', CORAZON, '#e5484d'); poster(d, 27, '#23793d', INVASOR, '#ffe68f'); vitrina(d); }), derecha);
+    pegar(l, suelto(arcade), derecha);
+    pegar(l, suelto(maceta), derecha + 50);
+}
+
 // Va aparte porque el mapache se mueve entre el fondo y el mostrador
 export function dibujarMostrador() {
     const l = crear(TIENDA_ANCHO, TIENDA_ALTO);
@@ -115,24 +194,24 @@ export function dibujarMostrador() {
 
 export function dibujarTienda(momento) {
     const luz = LUZ[momento];
-    const l = crear(TIENDA_ANCHO, TIENDA_ALTO);
-    rect(l, 0, 0, TIENDA_ANCHO, 51, luz.pared);
-    for (let x = 0; x < TIENDA_ANCHO; x += 8) rect(l, x, 0, 4, 51, luz.franja);
-    rect(l, 0, 49, TIENDA_ANCHO, 3, luz.zoclo);
-    rect(l, 0, 52, TIENDA_ANCHO, 10, luz.piso);
-    for (let x = 4; x < TIENDA_ANCHO; x += 16) rect(l, x, 52, 1, 5, luz.junta);
-    for (let x = 12; x < TIENDA_ANCHO; x += 16) rect(l, x, 57, 1, 5, luz.junta);
-    rect(l, 0, 56, TIENDA_ANCHO, 1, luz.junta);
-    ventana(l, luz, momento === 'noche');
-    estante(l, luz);
-    cartel(l, luz);
-    arcade(l);
+    const ancho = TIENDA_ANCHO + TIENDA_LADO * 2;
+    const l = crear(ancho, TIENDA_ALTO);
+    rect(l, 0, 0, ancho, 51, luz.pared);
+    for (let x = 0; x < ancho; x += 8) rect(l, x, 0, 4, 51, luz.franja);
+    rect(l, 0, 49, ancho, 3, luz.zoclo);
+    rect(l, 0, 52, ancho, 10, luz.piso);
+    for (let x = 4; x < ancho; x += 16) rect(l, x, 52, 1, 5, luz.junta);
+    for (let x = 12; x < ancho; x += 16) rect(l, x, 57, 1, 5, luz.junta);
+    rect(l, 0, 56, ancho, 1, luz.junta);
+    lados(l, luz);
 
-    // maceta
-    rect(l, 25, 47, 8, 8, K);
-    rect(l, 26, 48, 6, 6, '#c96f4a');
-    circulo(l, 28, 43, 4, '#23793d');
-    circulo(l, 27, 41, 2, '#3db05c');
+    const centro = crear(TIENDA_ANCHO, TIENDA_ALTO);
+    ventana(centro, luz, momento === 'noche');
+    estante(centro, luz);
+    cartel(centro, luz);
+    arcade(centro);
+    maceta(centro);
+    pegar(l, centro, TIENDA_LADO);
     return l;
 }
 

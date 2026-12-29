@@ -30,7 +30,7 @@ function ProductsPage() {
             : (
               <>
                 <h1 className="mb-5 text-3xl font-bold">{t.nav.inventario}</h1>
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="rejilla [--minimo:26rem]">
                   { products.map((product) => <ProductCard product={product} key={product._id} />) }
                 </div>
               </>

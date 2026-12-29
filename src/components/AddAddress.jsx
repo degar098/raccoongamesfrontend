@@ -36,10 +36,14 @@ function AddAddress() {
     <section className='pixel entra bg-panel p-5 sm:p-7'>
       <form onSubmit={handleSubmit(() => setIsModalOpen(true))} noValidate>
         <h1 className='mb-5 text-3xl font-bold'>{t.compra.direccion}</h1>
-        <Campo etiqueta={t.compra.nombre} error={errors.name} autoComplete='name' {...register('name')} />
-        <Campo etiqueta={t.compra.domicilio} error={errors.address} autoComplete='street-address' {...register('address')} />
-        <Campo etiqueta={t.compra.telefono} error={errors.phone} type='tel' autoComplete='tel' maxLength={15}
-               {...phoneField} onChange={handlePhoneChange} />
+        <div className='gap-x-5 xl:grid xl:grid-cols-2'>
+          <Campo etiqueta={t.compra.nombre} error={errors.name} autoComplete='name' {...register('name')} />
+          <Campo etiqueta={t.compra.telefono} error={errors.phone} type='tel' autoComplete='tel' maxLength={15}
+                 {...phoneField} onChange={handlePhoneChange} />
+          <div className='xl:col-span-2'>
+            <Campo etiqueta={t.compra.domicilio} error={errors.address} autoComplete='street-address' {...register('address')} />
+          </div>
+        </div>
         <div className='mt-6 flex flex-wrap justify-between gap-2'>
           <button type='button' className='boton' onClick={() => updateStepOrder(2)}>
             <Icono nombre='izquierda' /> {t.compra.volverPago}

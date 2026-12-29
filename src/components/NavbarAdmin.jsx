@@ -13,8 +13,8 @@ function NavbarAdmin() {
         { to: '/orders', icono: 'recibo', texto: t.nav.pedidos }
     ];
     return (
-        <header className='pixel mb-8 bg-panel'>
-            <nav className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-3 sm:px-5'>
+        <header className='mb-8 border-b-3 border-linea bg-panel'>
+            <nav className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2 margen py-3'>
                 <Marca to='/products' />
                 <div className='flex flex-wrap items-center gap-x-1'>
                     {enlaces.map((e) => (

@@ -2,32 +2,34 @@ import { useIdioma } from '../i18n/IdiomaContext';
 import { tramos } from '../pixel/lienzo';
 import { dibujarMapache, PALETA } from '../pixel/mapache';
 import {
-    diferenciaNoche, dibujarMostrador, dibujarTienda, MAPACHE, PANTALLA, PARPADOS, TIENDA_ALTO, TIENDA_ANCHO, VENTANA
+    diferenciaNoche, dibujarMostrador, dibujarTienda, MAPACHE, PANTALLA, PARPADOS, TIENDA_ALTO, TIENDA_ANCHO, TIENDA_LADO, VENTANA
 } from '../pixel/tienda';
 import { Pixeles } from './ui/Mapache';
 
-// Fuera del componente: son más de 10 mil pixeles y no cambian
+// Fuera del componente: son más de 20 mil pixeles y no cambian
 const DIA = tramos(dibujarTienda('dia'));
 const NOCHE = tramos(diferenciaNoche());
 const MOSTRADOR = tramos(dibujarMostrador());
-const TENDERO = { normal: tramos(dibujarMapache('normal')), feliz: tramos(dibujarMapache('feliz')) };
+const TENDERO = Object.fromEntries(['normal', 'feliz', 'triste'].map((animo) => [animo, tramos(dibujarMapache(animo))]));
 
 const INVASOR = 'M1 0h1v1h-1zM4 0h1v1h-1zM1 1h4v1h-4zM0 2h1v1h-1zM2 2h2v1h-2zM5 2h1v1h-1zM0 3h6v1h-6zM1 4h1v1h-1zM4 4h1v1h-1z';
 
 // Día o noche según el modo de la página, solo con la clase .dark (ver index.css).
-// contento: brinca cuando agregan algo al carrito.
-function Tienda({ contento, className = '' }) {
+// El centro siempre queda a la vista; si la pantalla es más ancha se ven también los lados.
+function Tienda({ animo = 'normal', className = '' }) {
     const { t } = useIdioma();
     return (
-        <svg viewBox={`0 0 ${TIENDA_ANCHO} ${TIENDA_ALTO}`} preserveAspectRatio='xMidYMid slice'
+        <svg viewBox={`${-TIENDA_LADO} 0 ${TIENDA_ANCHO + TIENDA_LADO * 2} ${TIENDA_ALTO}`} preserveAspectRatio='xMidYMid slice'
              shapeRendering='crispEdges' role='img' aria-label={t.escena} className={className}>
             <defs>
                 <clipPath id='ventana'><rect x={VENTANA.x} y={VENTANA.y} width={VENTANA.ancho} height={11} /></clipPath>
                 <clipPath id='pantalla'><rect {...{ x: PANTALLA.x, y: PANTALLA.y, width: PANTALLA.ancho, height: PANTALLA.alto }} /></clipPath>
             </defs>
 
-            <Pixeles tramos={DIA} />
-            <g className='solo-noche'><g className='anochece'><Pixeles tramos={NOCHE} /></g></g>
+            <g transform={`translate(${-TIENDA_LADO})`}>
+                <Pixeles tramos={DIA} />
+                <g className='solo-noche'><g className='anochece'><Pixeles tramos={NOCHE} /></g></g>
+            </g>
 
             {/* Lo que se ve por la ventana, arriba de los edificios */}
             <g clipPath='url(#ventana)'>
@@ -63,10 +65,10 @@ function Tienda({ contento, className = '' }) {
             </g>
 
             <g transform={`translate(${MAPACHE.x} ${MAPACHE.y})`}>
-                <g className={contento ? 'brinca' : ''}><Pixeles tramos={TENDERO[contento ? 'feliz' : 'normal']} /></g>
+                <g className={animo === 'feliz' ? 'brinca' : ''}><Pixeles tramos={TENDERO[animo]} /></g>
             </g>
             {
-                !contento && (
+                animo === 'normal' && (
                     <g className='parpados'>
                         {PARPADOS.map(({ x, y }) => (
                             <g key={x}>

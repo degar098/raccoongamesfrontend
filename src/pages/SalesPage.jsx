@@ -81,11 +81,17 @@ function SalesPage() {
   }, [stepOrder]);
 
   return (
-    <div className='mx-auto w-full max-w-3xl'>
+    <div>
       { stepOrder > 0 && <PasosCompra pasos={steps} actual={stepOrder} /> }
       { stepOrder === 1 && <CartResume /> }
-      { stepOrder === 2 && <AddPayment /> }
-      { stepOrder === 3 && <AddAddress /> }
+      {
+        (stepOrder === 2 || stepOrder === 3) && (
+          <div className='grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_24rem]'>
+            { stepOrder === 2 ? <AddPayment /> : <AddAddress /> }
+            <CartResume lateral />
+          </div>
+        )
+      }
       { (stepOrder === 4 || stepOrder === 0) && <Cargando texto={t.compra.procesando} /> }
     </div>
   )

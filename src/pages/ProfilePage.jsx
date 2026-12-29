@@ -70,8 +70,8 @@ function ProfilePage() {
   if (!profile) return <Cargando />;
 
   return (
-    <div className='mx-auto flex max-w-2xl flex-col gap-7'>
-      <section className='pixel flex flex-wrap items-center gap-x-6 gap-y-3 bg-panel p-6 sm:p-8'>
+    <div className='grid gap-7 lg:grid-cols-2'>
+      <section className={`pixel flex flex-wrap items-center gap-x-6 gap-y-3 bg-panel p-6 sm:p-8 ${profile.isAdmin ? 'lg:col-span-2' : ''}`}>
         <Mapache className='w-28 shrink-0' />
         <div className='min-w-0 flex-1 basis-56'>
           <h1 className='text-3xl font-bold wrap-anywhere'>{profile.username}</h1>
