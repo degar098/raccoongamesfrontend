@@ -1,20 +1,18 @@
-import { useForm, useWatch, Controller } from "react-hook-form";
-import uploadIcon from '../assets/addphoto.svg';
-import { useState, useRef, useEffect } from "react";
-import { useProducts } from "../context/UseProductContext";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useNavigate, useParams } from 'react-router';
-import { IoBagAdd, IoCloseSharp, IoBagCheck } from "react-icons/io5";
-import { productSchema } from '../schemas/createProductSchema';
 import { zodResolver } from '@hookform/resolvers/zod';
-import ToolTip from "@mui/material/Tooltip";
 import { toast } from 'react-toastify';
-import { PLATAFORMAS, FORMATOS, CONDICIONES, labelOf } from "../utils/productOptions";
-
-const inputClass = "w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2";
-const errorBorder = (error) => ({ border: error ? '2px solid red' : '' });
+import { useProducts } from "../context/UseProductContext";
+import { useIdioma } from "../i18n/IdiomaContext";
+import { productSchema } from '../schemas/createProductSchema';
+import { PLATAFORMAS, FORMATOS, CONDICIONES } from "../utils/productOptions";
+import Avisos from "../components/ui/Avisos";
+import Campo, { Grupo } from "../components/ui/Campo";
+import Icono from "../components/ui/Icono";
 
 function ProductsFormPage() {
-  const { register, handleSubmit, control, setValue, getValues, formState:{errors} } = useForm({
+  const { register, handleSubmit, control, setValue, getValues, formState:{errors, isSubmitting} } = useForm({
     defaultValues: {
       titulo: '',
       descripcion: '',
@@ -25,26 +23,34 @@ function ProductsFormPage() {
       estadoDescripcion: '',
       precio: 0,
       stock: 0,
-      image: uploadIcon
+      image: null
     },
     resolver: zodResolver(productSchema)
   });
-  const [selectedImage, setSelectedImage] = useState(uploadIcon);
-  const inputImage = useRef(null);
+  const [selectedImage, setSelectedImage] = useState(null);
   const { createProduct,
           getProducts,
           getProductById,
           updateProductNoUpdateImage,
           updateProduct,
           errors: productErrors } = useProducts();
+  const { t: textos } = useIdioma();
+  const t = textos.producto;
   const navigate = useNavigate();
   const params = useParams();
   const [updateImage, setUpdateImage] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
 
+  const plataforma = useWatch({ control, name: 'plataforma' });
   const formato = useWatch({ control, name: 'formato' });
   const condicion = useWatch({ control, name: 'condicion' });
   const isDigital = formato === 'digital';
+  const isSteam = plataforma === 'steam';
+
+  // Steam no tiene juegos físicos
+  useEffect(() => {
+    if(isSteam && !params.id) setValue('formato', 'digital');
+  }, [isSteam, params.id, setValue]);
 
   useEffect(() => {
     if(isDigital){
@@ -100,11 +106,8 @@ function ProductsFormPage() {
   const onSubmit = handleSubmit(async (data) => {
     const imageValue = getValues('image');
 
-    if(!imageValue || imageValue === uploadIcon){
-      if(isUpdating)
-        toast.error("No se ha seleccionado una imagen para actualizar el producto");
-      else
-        toast.error("No se ha seleccionado una imagen para el nuevo producto");
+    if(!imageValue){
+      toast.error(t.faltaImagen);
       return;
     }
 
@@ -119,238 +122,111 @@ function ProductsFormPage() {
 
     if(!ok) return; 
 
-    toast.success(isUpdating ? "Producto actualizado" : "Producto agregado");
+    toast.success(isUpdating ? t.actualizado : t.agregado);
     await getProducts();
     navigate('/products');
   });
 
-  const handleImageClick = () => {
-    inputImage.current.click();
-  };
-
-  const handleImageChange = (e, field) => {
+  const handleImageChange = (e) => {
     const file = e.target.files[0];
     if(!file) return; 
     setSelectedImage(URL.createObjectURL(file));
-    field.onChange(file);
+    setValue('image', file);
     setUpdateImage(true);
   };
 
   return (
-    <div className="flex items-center justify-center py-5">
-      <div className="bg-zinc-800 max-w-xl w-full p-10 rounded-md">
-      <h1 className="text-3xl font-bold mb-5">
-        {
-          isUpdating ? "Actualizar Producto" : "Agregar Producto"
-        }
-      </h1>
-      {
-        productErrors.map((error, i) => (
-          <div className="bg-red-500 p-2 my-2 text-white" key={i}>
-            {error}
-          </div>
-        ))
-      }
-      <form onSubmit={onSubmit}>
-        <div className="mb-2">
-          <label>Título</label>
-          <input type="text"
-                className={inputClass}
-                placeholder="Título del juego"
-                style={errorBorder(errors.titulo)}
-                {...register("titulo")}
-                autoFocus
-          />
-          { errors.titulo && <span className="text-red-500">{errors.titulo.message}</span> }
-        </div>
+    <section className="pixel mx-auto max-w-2xl bg-panel p-6 sm:p-8">
+      <h1 className="mb-5 text-3xl font-bold">{ isUpdating ? t.actualizar : t.agregar }</h1>
+      <Avisos mensajes={productErrors} />
 
-        <div className="mb-2">
-          <label>Descripción</label>
-          <textarea rows={3}
-                className={inputClass}
-                placeholder="Descripción del juego"
-                style={errorBorder(errors.descripcion)}
-                {...register("descripcion")}
-          />
-          { errors.descripcion && <span className="text-red-500">{errors.descripcion.message}</span> }
-        </div>
+      <form onSubmit={onSubmit} noValidate>
+        <Campo etiqueta={t.titulo} placeholder={t.tituloEjemplo} error={errors.titulo} {...register("titulo")} />
+        <Grupo etiqueta={t.descripcion} error={errors.descripcion}>
+          {(atributos) => (
+            <textarea rows={3} className="campo" placeholder={t.descripcionEjemplo} {...atributos} {...register("descripcion")} />
+          )}
+        </Grupo>
 
-        <div className="grid grid-cols-2 gap-x-4">
-          <div className="mb-2">
-            <label>Plataforma</label>
-            <select className={inputClass}
-                    style={errorBorder(errors.plataforma)}
-                    {...register("plataforma")}
-            >
-              <option value="">Selecciona...</option>
-              {
-                PLATAFORMAS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)
-              }
-            </select>
-            { errors.plataforma && <span className="text-red-500">{errors.plataforma.message}</span> }
-          </div>
+        <div className="grid gap-x-5 sm:grid-cols-2">
+          <Grupo etiqueta={t.plataforma} error={errors.plataforma}>
+            {(atributos) => (
+              <select className="campo" {...atributos} {...register("plataforma")}>
+                <option value="">{t.selecciona}</option>
+                {
+                  PLATAFORMAS.map((p) => (
+                    <option key={p.value} value={p.value} disabled={isUpdating && !isDigital && p.value === 'steam'}>{p.label}</option>
+                  ))
+                }
+              </select>
+            )}
+          </Grupo>
+          <Campo etiqueta={t.genero} placeholder={t.generoEjemplo} error={errors.genero} {...register("genero")} />
 
-          <div className="mb-2">
-            <label>Género</label>
-            <input type="text"
-                  className={inputClass}
-                  placeholder="Acción, RPG, Deportes..."
-                  style={errorBorder(errors.genero)}
-                  {...register("genero")}
-            />
-            { errors.genero && <span className="text-red-500">{errors.genero.message}</span> }
-          </div>
-
-          <div className="mb-2">
-            <label>Formato</label>
-            {
-              isUpdating
-                ? (
-                  <>
-                    <input type="hidden" {...register("formato")}/>
-                    <p className="px-4 py-2 my-2 text-zinc-300">{labelOf(FORMATOS, formato)}</p>
-                  </>
-                )
-                : (
-                  <select className={inputClass} {...register("formato")}>
-                    {
-                      FORMATOS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)
-                    }
-                  </select>
-                )
-            }
-          </div>
-
-          <div className="mb-2">
-            <label>Condición</label>
-            {
-              isDigital
-                ? (
-                  <>
-                    <input type="hidden" {...register("condicion")}/>
-                    <p className="px-4 py-2 my-2 text-zinc-300">Nuevo</p>
-                  </>
-                )
-                : (
-                  <select className={inputClass}
-                          style={errorBorder(errors.condicion)}
-                          {...register("condicion")}
-                  >
-                    {
-                      CONDICIONES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)
-                    }
-                  </select>
-                )
-            }
-            { errors.condicion && <span className="text-red-500">{errors.condicion.message}</span> }
-          </div>
+          {/* El formato no se puede cambiar después: los digitales usan códigos y los físicos existencias */}
+          <Grupo etiqueta={t.formato}>
+            {(atributos) => (
+              <select className="campo" {...atributos} {...register("formato")}>
+                {
+                  FORMATOS.map((f) => (
+                    <option key={f} value={f} disabled={(isUpdating && f !== formato) || (isSteam && f !== 'digital')}>{t.formatos[f]}</option>
+                  ))
+                }
+              </select>
+            )}
+          </Grupo>
+          <Grupo etiqueta={t.condicion} error={errors.condicion}>
+            {(atributos) => (
+              <select className="campo" {...atributos} {...register("condicion")}>
+                {
+                  CONDICIONES.map((c) => (
+                    <option key={c} value={c} disabled={isDigital && c !== 'nuevo'}>{t.condiciones[c]}</option>
+                  ))
+                }
+              </select>
+            )}
+          </Grupo>
         </div>
 
         {
           condicion === 'seminuevo' && (
-            <div className="mb-2">
-              <label>Estado del juego</label>
-              <textarea rows={2}
-                    className={inputClass}
-                    placeholder="Ej. caja con detalles, disco sin rayones"
-                    style={errorBorder(errors.estadoDescripcion)}
-                    {...register("estadoDescripcion")}
-              />
-              { errors.estadoDescripcion && <span className="text-red-500">{errors.estadoDescripcion.message}</span> }
-            </div>
+            <Grupo etiqueta={t.estado} error={errors.estadoDescripcion}>
+              {(atributos) => (
+                <textarea rows={2} className="campo" placeholder={t.estadoEjemplo} {...atributos} {...register("estadoDescripcion")} />
+              )}
+            </Grupo>
           )
         }
 
-        <div className="grid grid-cols-2 gap-x-4">
-          <div className="mb-2">
-            <label>Precio (MXN)</label>
-            <input type="number" step="0.01" min="0"
-                  className={inputClass}
-                  placeholder="Precio"
-                  style={errorBorder(errors.precio)}
-                  {...register("precio", { valueAsNumber: true })}
-            />
-            { errors.precio && <span className="text-red-500">{errors.precio.message}</span> }
-          </div>
-
-          <div className="mb-2">
-            <label>Stock</label>
-            {
-              isDigital
-                ? <p className="px-4 py-2 my-2 text-zinc-300 text-sm">Se calcula con los códigos disponibles</p>
-                : (
-                  <input type="number" step="1" min="0"
-                        className={inputClass}
-                        placeholder="Unidades"
-                        style={errorBorder(errors.stock)}
-                        {...register("stock", { valueAsNumber: true })}
-                  />
-                )
-            }
-            { errors.stock && <span className="text-red-500">{errors.stock.message}</span> }
-          </div>
+        <div className="grid gap-x-5 sm:grid-cols-2">
+          <Campo etiqueta={t.precio} type="number" step="0.01" min="0" error={errors.precio}
+                 {...register("precio", { valueAsNumber: true })} />
+          <Campo etiqueta={t.existencias} type="number" step="1" min="0" error={errors.stock} readOnly={isDigital}
+                 ayuda={isDigital ? t.existenciasDigital : undefined}
+                 {...register("stock", { valueAsNumber: true })} />
         </div>
 
-        <div className="py-2 my-2">
-          <label>Imagen</label>
-          {
-            selectedImage && (
-              <img
-                src={selectedImage}
-                alt='Imagen seleccionada'
-                width={200}
-                height={200}
-                className="max-h-50 object-contain cursor-pointer bg-zinc-200 rounded-md my-2"
-                onClick={handleImageClick}
-              />
-            )
-          }
-          <Controller
-            name='image'
-            control={control}
-            render={({field}) => (
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                ref={inputImage}
-                onChange={(e) => handleImageChange(e, field)}
-                className="hidden"
-              />
-            )}
-          />
+        <div className="mb-6">
+          <p className="mb-1 font-medium">{t.imagen}</p>
+          <label className="pixel mx-0.75 flex h-52 w-44 cursor-pointer flex-col items-center justify-center gap-2 bg-panel2 p-2 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-5 has-focus-visible:outline-enlace">
+            {
+              selectedImage
+                ? <img src={selectedImage} alt={t.elegirImagen} className="size-full object-contain" />
+                : <><Icono nombre="imagen" size={48} /> {t.elegirImagen}</>
+            }
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleImageChange} />
+          </label>
         </div>
 
-        <ToolTip title={isUpdating ? "Actualizar" : "Agregar"}>
-          <button type="submit"
-                  className={`
-                    ${
-                      isUpdating ? "bg-yellow-300 hover:bg-yellow-500"
-                                 : "bg-green-300 hover:bg-green-500"
-                    }
-                    text-white font-semibold hover:text-zinc-800
-                    py-2 px-4 border border-zinc-500
-                    hover:border-transparent rounded
-                  `}>
-            {
-              isUpdating ? <IoBagCheck size={30}/> : <IoBagAdd size={30}/>
-            }
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" className="boton" onClick={() => navigate('/products')}>{textos.comun.cancelar}</button>
+          <button type="submit" disabled={isSubmitting} className="boton boton-principal">
+            { isUpdating ? t.guardar : t.agregar }
           </button>
-        </ToolTip>
-        <ToolTip title="Cancelar">
-          <button type="button"
-                  className="bg-red-300 hover:bg-red-700 ml-2
-                             text-white font-semibold hover:text-zinc-800
-                             py-2 px-4 border border-zinc-500
-                             hover:border-transparent rounded"
-                  onClick={() => navigate('/products')}
-          >
-            <IoCloseSharp size={30}/>
-          </button>
-        </ToolTip>
+        </div>
       </form>
-    </div>
-    </div>
+    </section>
   )
 }
 
-export default ProductsFormPage
+export default ProductsFormPage;

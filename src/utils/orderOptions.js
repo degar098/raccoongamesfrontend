@@ -1,11 +1,4 @@
-export const ESTATUS = [
-    { value: 'pendiente', label: 'Pendiente' },
-    { value: 'procesando', label: 'Procesando' },
-    { value: 'enviado', label: 'Enviado' },
-    { value: 'entregado', label: 'Entregado' },
-    { value: 'completado', label: 'Completado' },
-    { value: 'cancelado', label: 'Cancelado' },
-];
+export const ESTATUS = ['pendiente', 'procesando', 'enviado', 'entregado', 'completado', 'cancelado'];
 
 export const FINALES = ['entregado', 'completado', 'cancelado'];
 
@@ -20,4 +13,12 @@ export const allowedStatus = (order) => {
         ? ['procesando', 'enviado', 'entregado']
         : ['procesando', 'entregado'];
     return steps.slice(steps.indexOf(order.estatus) + 1);
+};
+
+// Camino que sigue un pedido, para dibujarlo. Depende de si se envía, se recoge o es digital.
+export const orderPath = (order) => {
+    if (!orderHasPhysical(order)) return ['pendiente', 'completado'];
+    return order.direccion_envio
+        ? ['pendiente', 'procesando', 'enviado', 'entregado']
+        : ['pendiente', 'procesando', 'entregado'];
 };

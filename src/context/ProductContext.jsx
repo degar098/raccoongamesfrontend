@@ -10,13 +10,17 @@ import { getProductsRequest,
         } from "../api/products";
 import { toast } from "react-toastify";
 import { maxAvailable } from "../utils/productOptions";
+import { useIdioma } from "../i18n/IdiomaContext";
+import { mensajesDeError } from "../i18n/servidor";
 
-const SERVER_ERROR = ['Error al comunicarse con el servidor'];
 const IVA = 0.16;
 const round2 = (value) => Math.round(value * 100) / 100;
 
 export const ProductsProvider = ({children}) => {
+    const i18n = useIdioma();
+    const { t } = i18n;
     const [products, setProducts] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
     const [errors, setErrors] = useState([]);
     const [cart, setCart] = useState([]);
     const [address, setAddress] = useState({});
@@ -28,7 +32,9 @@ export const ProductsProvider = ({children}) => {
             const res = await getProductsRequest();
             setProducts(res.data);
         }catch(error){
-            setErrors(error.response?.data?.message ?? SERVER_ERROR);
+            setErrors(mensajesDeError(error, i18n));
+        }finally{
+            setIsLoading(false);
         }
     };
 
@@ -37,7 +43,9 @@ export const ProductsProvider = ({children}) => {
             const res = await getAllProductsRequest();
             setProducts(res.data);
         }catch(error){
-            setErrors(error.response?.data?.message ?? SERVER_ERROR);
+            setErrors(mensajesDeError(error, i18n));
+        }finally{
+            setIsLoading(false);
         }
     };
 
@@ -46,7 +54,7 @@ export const ProductsProvider = ({children}) => {
             await createProductRequest(product);
             return true;
         }catch(error){
-            setErrors(error.response?.data?.message ?? SERVER_ERROR);
+            setErrors(mensajesDeError(error, i18n));
             return false;
         }
     };
@@ -55,9 +63,11 @@ export const ProductsProvider = ({children}) => {
         try{
             await deleteProductRequest(id);
             await getProducts();
+            toast.success(t.producto.borrado);
             return true;
         }catch(error){
-            setErrors(error.response?.data?.message ?? SERVER_ERROR);
+            // Aviso flotante: el botón puede estar lejos del inicio de la página
+            toast.error(mensajesDeError(error, i18n).join(' '));
             return false;
         }
     };
@@ -67,7 +77,7 @@ export const ProductsProvider = ({children}) => {
             const res = await getProductRequest(id);
             return res.data;
         }catch(error){
-            setErrors(error.response?.data?.message ?? SERVER_ERROR);
+            setErrors(mensajesDeError(error, i18n));
         }
     };
 
@@ -76,7 +86,7 @@ export const ProductsProvider = ({children}) => {
             await updateProductRequestNoUpdateImage(id, product);
             return true;
         }catch(error){
-            setErrors(error.response?.data?.message ?? SERVER_ERROR);
+            setErrors(mensajesDeError(error, i18n));
             return false;
         }
     };
@@ -86,7 +96,7 @@ export const ProductsProvider = ({children}) => {
             await updateProductRequest(id, product);
             return true;
         }catch(error){
-            setErrors(error.response?.data?.message ?? SERVER_ERROR);
+            setErrors(mensajesDeError(error, i18n));
             return false;
         }
     };
@@ -96,14 +106,14 @@ export const ProductsProvider = ({children}) => {
         setCart([]);
     };
 
+    // incProduct y addToCart regresan si se pudo agregar
     const incProduct = (idItem) => {
         const item = cart.find((product) => product._id === idItem);
-        if(!item) return;
-
+        if(!item) return false;
         const max = maxAvailable(item);
         if(item.toSell >= max){
-            toast.warn(`Ha alcanzado el máximo de ${max} disponibles de "${item.titulo}"`);
-            return;
+            toast.warn(t.carrito.maximo(max, item.titulo));
+            return false;
         }
         setCart((prevCart) =>
             prevCart.map((cartItem) =>
@@ -112,45 +122,39 @@ export const ProductsProvider = ({children}) => {
                     : cartItem
             )
         );
-        toast.success('Producto agregado al carrito');
+        return true;
+    };
+
+    const removeProduct = (idItem) => {
+        setCart((prevCart) => prevCart.filter((product) => product._id !== idItem));
+        toast.info(t.carrito.quitado);
     };
 
     const decProduct = (idItem) => {
         const item = cart.find((product) => product._id === idItem);
         if(!item) return;
-
-        if(item.toSell > 1){
-            setCart((prevCart) =>
-                prevCart.map((cartItem) =>
-                    cartItem._id === idItem
-                        ? { ...cartItem, toSell: cartItem.toSell - 1 }
-                        : cartItem
-                )
-            );
-        }else{
-            setCart((prevCart) => prevCart.filter((product) => product._id !== idItem));
+        if(item.toSell === 1){
+            removeProduct(idItem);
+            return;
         }
-        toast.warn('Producto eliminado del carrito');
-    };
-
-    const removeProduct = (idItem) => {
-        setCart((prevCart) => prevCart.filter((product) => product._id !== idItem));
-        toast.warn('Producto eliminado del carrito');
+        setCart((prevCart) =>
+            prevCart.map((cartItem) =>
+                cartItem._id === idItem
+                    ? { ...cartItem, toSell: cartItem.toSell - 1 }
+                    : cartItem
+            )
+        );
     };
 
     const addToCart = (product) => {
-        const existingProduct = cart.find((productCart) => productCart._id === product._id);
-
-        if(existingProduct){
-            incProduct(product._id);
-            return;
-        }
+        if(cart.some((productCart) => productCart._id === product._id))
+            return incProduct(product._id);
         if(maxAvailable(product) < 1){
-            toast.error(`"${product.titulo}" está agotado`);
-            return;
+            toast.error(t.carrito.agotado(product.titulo));
+            return false;
         }
         setCart((prevCart) => [...prevCart, { ...product, toSell: 1 }]);
-        toast.success('Producto agregado al carrito');
+        return true;
     };
 
     const getTotalProducts = useMemo(() =>
@@ -203,6 +207,7 @@ export const ProductsProvider = ({children}) => {
     return (
         <ProductContext.Provider value={{
             products,
+            isLoading,
             getProducts,
             getAllProducts,
             createProduct,

@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from "react-router";
+import Cargando from "./components/ui/Cargando";
 import { useAuth } from "./context/UseAuthContext";
 
 // Solo deja pasar a usuarios con sesión iniciada
@@ -7,7 +8,7 @@ function ProtectedRoute() {
 
     // mientras se verifica la cookie con /api/verify
     if(isLoading)
-        return (<h1>Cargando...</h1>);
+        return <Cargando/>;
 
     if(!isAuthenticated)
         return <Navigate to='/login' replace/>;

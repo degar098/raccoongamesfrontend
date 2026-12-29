@@ -1,6 +1,165 @@
 @import "tailwindcss";
+@import "@fontsource/jersey-15";
 
-body {
-  background: #202020;
-  color: white;
+@custom-variant dark (&:is(.dark *));
+
+/* La misma paleta de LeemosTodos y TeLoAnoto: papel de día, azul de noche */
+:root {
+    color-scheme: light;
+    --fondo: #fbf6ea;
+    --panel: #fffdf7;
+    --panel2: #f1e8d4;
+    --tinta: #1b1b1f;
+    --suave: #5a5446;
+    --linea: #1b1b1f;
+    --linea-suave: #d6caae;
+    --amarillo: #f6c445;
+    --amarillo-sombra: #c9962a;
+    --sobre-amarillo: #241a00;
+    --enlace: #1c6ea4;
+    --verde: #23793d;
+    --rojo: #b8292f;
+    --rojo-sombra: #8a1c21;
+    --aviso: #8a5a00;
+}
+.dark {
+    color-scheme: dark;
+    --fondo: #1a1d2e;
+    --panel: #232842;
+    --panel2: #2f3654;
+    --tinta: #f1efe6;
+    --suave: #a9afc7;
+    --linea: #0c0e18;
+    --linea-suave: #4a5378;
+    --amarillo: #f6c445;
+    --amarillo-sombra: #b07f1c;
+    --sobre-amarillo: #241a00;
+    --enlace: #6cc6ff;
+    --verde: #93e2a4;
+    --rojo: #ff8a8d;
+    --rojo-sombra: #b04a4e;
+    --aviso: #ffe68f;
+}
+
+@theme inline {
+    --color-fondo: var(--fondo);
+    --color-panel: var(--panel);
+    --color-panel2: var(--panel2);
+    --color-tinta: var(--tinta);
+    --color-suave: var(--suave);
+    --color-linea: var(--linea);
+    --color-linea-suave: var(--linea-suave);
+    --color-amarillo: var(--amarillo);
+    --color-sobre-amarillo: var(--sobre-amarillo);
+    --color-enlace: var(--enlace);
+    --color-verde: var(--verde);
+    --color-rojo: var(--rojo);
+    --color-aviso: var(--aviso);
+    --font-pixel: 'Jersey 15', system-ui, sans-serif;
+}
+
+@layer base {
+    body {
+        background: var(--fondo);
+        color: var(--tinta);
+    }
+    h1, h2, h3 { font-family: var(--font-pixel); hyphens: auto; overflow-wrap: break-word; }
+    /* Jersey 15 tiene un solo grosor: sin esto el navegador inventa las negritas y se ven borrosas */
+    html { font-synthesis: none; }
+    button:not(:disabled), summary { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--enlace); outline-offset: 5px; }
+    /* El japonés no lleva espacios y el navegador corta a media palabra */
+    :lang(ja) :is(h1, h2, h3, p, button) { word-break: auto-phrase; }
+}
+
+@layer components {
+    /* Borde con las esquinas mordidas: cuatro sombras sin difuminar en vez de border */
+    .pixel {
+        box-shadow: 0 -3px 0 0 var(--linea), 0 3px 0 0 var(--linea), -3px 0 0 0 var(--linea), 3px 0 0 0 var(--linea);
+    }
+    .boton {
+        --relleno: var(--panel);
+        --sombra: var(--linea-suave);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin: 3px;
+        padding: 0.45rem 0.9rem 0.65rem;
+        font-family: var(--font-pixel);
+        font-size: 1.25rem;
+        line-height: 1.4;
+        text-align: center;
+        color: var(--tinta);
+        background: var(--relleno);
+        box-shadow: inset 0 -4px 0 0 var(--sombra), 0 -3px 0 0 var(--linea), 0 3px 0 0 var(--linea), -3px 0 0 0 var(--linea), 3px 0 0 0 var(--linea);
+    }
+    .boton:hover { filter: brightness(1.06); }
+    /* Al presionar pierde la sombra de abajo, como un botón de arcade */
+    .boton:active:not(:disabled) {
+        translate: 0 2px;
+        box-shadow: inset 0 3px 0 0 var(--sombra), 0 -3px 0 0 var(--linea), 0 3px 0 0 var(--linea), -3px 0 0 0 var(--linea), 3px 0 0 0 var(--linea);
+    }
+    .boton:disabled { opacity: 0.55; cursor: not-allowed; }
+    .boton-principal { --relleno: var(--amarillo); --sombra: var(--amarillo-sombra); color: var(--sobre-amarillo); }
+    .boton-peligro { --relleno: var(--rojo); --sombra: var(--rojo-sombra); color: var(--panel); }
+    .boton-icono { padding: 0.45rem 0.55rem 0.65rem; }
+    .campo {
+        display: block;
+        width: calc(100% - 6px);
+        margin: 3px;
+        padding: 0.55rem 0.75rem;
+        color: var(--tinta);
+        background: var(--panel);
+        box-shadow: 0 -3px 0 0 var(--linea), 0 3px 0 0 var(--linea), -3px 0 0 0 var(--linea), 3px 0 0 0 var(--linea);
+    }
+    .campo::placeholder { color: var(--suave); opacity: 1; }
+    .campo:focus { outline: 3px solid var(--enlace); outline-offset: 3px; }
+    .campo[aria-invalid="true"] { box-shadow: 0 -3px 0 0 var(--rojo), 0 3px 0 0 var(--rojo), -3px 0 0 0 var(--rojo), 3px 0 0 0 var(--rojo); }
+    .etiqueta { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--panel2); padding: 0.1rem 0.5rem; font-size: 0.8125rem; }
+    .enlace { color: var(--enlace); text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* steps() y no curvas suaves: el pixel art se ve raro si se desliza */
+@keyframes respirar { 50% { transform: translateY(3%); } }
+@keyframes brincar { 50% { transform: translateY(-9%); } }
+@keyframes parpadear { 0%, 95% { opacity: 0; } 96%, 99% { opacity: 1; } }
+@keyframes titilar { 0%, 60% { opacity: 1; } 61%, 80% { opacity: 0.2; } }
+@keyframes neon { 0%, 88%, 92%, 95% { opacity: 0; } 89%, 91%, 94% { opacity: 0.65; } }
+@keyframes amanecer { from { transform: translateY(18px); } }
+@keyframes oscurecer { from { opacity: 0; } }
+@keyframes flotar { from { transform: translateX(-12px); } to { transform: translateX(36px); } }
+@keyframes invasor { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+@keyframes disparo { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } }
+@keyframes contador { 40% { transform: scale(1.5); } }
+
+.respira { animation: respirar 2.4s steps(2, jump-none) infinite; }
+.brinca { animation: brincar 0.45s steps(2, jump-none) 6; }
+.parpados { opacity: 0; animation: parpadear 4.6s steps(1) infinite; }
+.estrella { animation: titilar 3.5s steps(1) infinite; }
+.neon { opacity: 0; animation: neon 6s steps(1) infinite; }
+.astro { animation: amanecer 1.2s steps(18) both; }
+.anochece { animation: oscurecer 0.8s steps(5) both; }
+.nube { animation: flotar 46s steps(48) infinite; }
+.invasor { animation: invasor 3s steps(6) infinite; }
+.disparo { animation: disparo 0.9s steps(7) infinite; }
+.entra { animation: entrar 0.25s steps(4) both; }
+.contador { animation: contador 0.3s steps(3); }
+.solo-noche { display: none; }
+.dark .solo-noche { display: inline; }
+.dark .solo-dia { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Notificaciones con los colores de la tienda */
+.Toastify__toast-container {
+    --toastify-font-family: inherit;
+    --toastify-toast-bd-radius: 0;
+    --toastify-color-light: var(--panel);
+    --toastify-color-dark: var(--panel);
+    --toastify-text-color-light: var(--tinta);
+    --toastify-text-color-dark: var(--tinta);
 }

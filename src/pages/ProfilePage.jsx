@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { IoPersonCircleOutline, IoReceiptOutline, IoEyeSharp, IoEyeOffSharp } from 'react-icons/io5';
+import { toast } from 'react-toastify';
 import { useAuth } from '../context/UseAuthContext';
+import { useIdioma } from '../i18n/IdiomaContext';
+import { mensajesDeError } from '../i18n/servidor';
 import { getProfileRequest } from '../api/auth';
 import { profileSchema, passwordSchema } from '../schemas/profileSchema';
-import { formatPrice } from '../utils/productOptions';
-import { toast } from 'react-toastify';
-
-const inputClass = 'w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2';
-const errorBorder = (error) => (error ? { borderColor: 'red', borderWidth: 2 } : {});
+import Campo from '../components/ui/Campo';
+import CampoContrasena from '../components/ui/CampoContrasena';
+import Cargando from '../components/ui/Cargando';
+import Icono from '../components/ui/Icono';
+import Mapache from '../components/ui/Mapache';
 
 function ProfilePage() {
   const { updateProfile, changePassword } = useAuth();
-  const navigate = useNavigate();
+  const i18n = useIdioma();
+  const { t, precio, fecha } = i18n;
   const [profile, setProfile] = useState(null);
-  const [passwordsShown, setPasswordsShown] = useState(false);
 
   const {
     register: registerProfile,
@@ -43,8 +45,8 @@ function ProfilePage() {
       const res = await getProfileRequest();
       setProfile(res.data);
       resetProfile({ username: res.data.username }, { keepFieldsRef: true });
-    } catch {
-      toast.error('Error al obtener el perfil');
+    } catch (error) {
+      toast.error(mensajesDeError(error, i18n).join(' '));
     }
   };
 
@@ -54,7 +56,7 @@ function ProfilePage() {
 
   const onSubmitProfile = handleSubmitProfile(async (values) => {
     if (values.username === profile.username) {
-      toast.info('El nombre de usuario no cambió');
+      toast.info(t.cuenta.nombreIgual);
       return;
     }
     if (await updateProfile(values)) await loadProfile();
@@ -65,145 +67,72 @@ function ProfilePage() {
       resetPassword({ currentPassword: '', newPassword: '', confirm: '' }, { keepFieldsRef: true });
   });
 
-  if (!profile)
-    return <p className='text-center my-5'>Cargando...</p>;
-
-  const memberSince = new Date(profile.creado).toLocaleDateString('es-MX', {
-    year: 'numeric', month: 'long', day: 'numeric'
-  });
-
-  const stats = [
-    { label: 'Pedidos', value: profile.pedidos.total },
-    { label: 'Pendientes', value: profile.pedidos.pendientes },
-    { label: 'En proceso', value: profile.pedidos.enProceso },
-    { label: 'Terminados', value: profile.pedidos.terminados },
-    { label: 'Cancelados', value: profile.pedidos.cancelados },
-  ];
-
-  const EyeIcon = passwordsShown ? IoEyeSharp : IoEyeOffSharp;
+  if (!profile) return <Cargando />;
 
   return (
-    <div className='flex flex-col items-center py-5 gap-4'>
-      {/* Datos de la cuenta */}
-      <div className='bg-zinc-800 max-w-2xl w-full p-8 rounded-md flex items-center gap-6'>
-        <IoPersonCircleOutline size={90} className='text-zinc-400 shrink-0' />
-        <div className='min-w-0'>
-          <h1 className='text-3xl font-bold break-all'>{profile.username}</h1>
-          <p className='text-zinc-300 break-all'>{profile.email}</p>
-          <div className='flex flex-wrap items-center gap-2 mt-2 text-sm'>
-            <span className={`px-2 py-0.5 rounded-full ${profile.isAdmin ? 'bg-yellow-600' : 'bg-sky-700'}`}>
-              { profile.isAdmin ? 'Administrador' : 'Cliente' }
+    <div className='mx-auto flex max-w-2xl flex-col gap-7'>
+      <section className='pixel flex flex-wrap items-center gap-x-6 gap-y-3 bg-panel p-6 sm:p-8'>
+        <Mapache className='w-28 shrink-0' />
+        <div className='min-w-0 flex-1 basis-56'>
+          <h1 className='text-3xl font-bold wrap-anywhere'>{profile.username}</h1>
+          <p className='wrap-anywhere text-suave'>{profile.email}</p>
+          <div className='mt-2 flex flex-wrap items-center gap-2 text-sm'>
+            <span className='bg-amarillo px-2 py-0.5 text-sobre-amarillo'>
+              { profile.isAdmin ? t.cuenta.administrador : t.cuenta.cliente }
             </span>
-            <span className='text-zinc-400'>Miembro desde el {memberSince}</span>
+            <span className='text-suave'>{t.cuenta.miembro(fecha(profile.creado))}</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Resumen de pedidos (solo clientes) */}
       {
         !profile.isAdmin && (
-          <div className='bg-zinc-800 max-w-2xl w-full p-8 rounded-md'>
-            <div className='flex justify-between items-center mb-4'>
-              <h2 className='text-xl font-bold'>Mis pedidos</h2>
-              <button type='button'
-                      className='flex items-center gap-2 bg-zinc-700 hover:bg-zinc-600 px-3 py-1.5 rounded-md text-sm'
-                      onClick={() => navigate('/orders')}
-              >
-                <IoReceiptOutline /> Ver mis pedidos
-              </button>
+          <section className='pixel bg-panel p-6 sm:p-8'>
+            <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
+              <h2 className='text-2xl font-semibold'>{t.nav.misPedidos}</h2>
+              <Link to='/orders' className='boton text-lg'><Icono nombre='recibo' /> {t.cuenta.verPedidos}</Link>
             </div>
-            <div className='grid grid-cols-2 sm:grid-cols-5 gap-2 text-center'>
+            <dl className='grid grid-cols-2 gap-3 sm:grid-cols-5'>
               {
-                stats.map((s) => (
-                  <div key={s.label} className='bg-zinc-700 rounded p-3'>
-                    <p className='text-2xl font-bold'>{s.value}</p>
-                    <p className='text-xs text-zinc-300'>{s.label}</p>
+                Object.entries(t.cuenta.resumen).map(([llave, nombre]) => (
+                  <div key={llave} className='flex flex-col-reverse justify-end bg-panel2 p-2.5 text-center'>
+                    <dt className='text-sm wrap-anywhere'>{nombre}</dt>
+                    <dd className='font-pixel text-3xl font-bold'>{profile.pedidos[llave]}</dd>
                   </div>
                 ))
               }
-            </div>
-            <p className='text-right text-zinc-300 mt-3'>
-              Total pagado: <span className='font-bold text-white'>{formatPrice(profile.pedidos.totalPagado)}</span>
+            </dl>
+            <p className='mt-4 text-right'>
+              {t.cuenta.totalPagado}: <span className='font-pixel text-xl font-bold'>{precio(profile.pedidos.totalPagado)}</span>
             </p>
-          </div>
+          </section>
         )
       }
 
-      {/* Cambiar nombre de usuario */}
-      <div className='bg-zinc-800 max-w-2xl w-full p-8 rounded-md'>
-        <h2 className='text-xl font-bold mb-2'>Nombre de usuario</h2>
-        <form onSubmit={onSubmitProfile}>
-          <input type='text'
-                 className={inputClass}
-                 placeholder='Nombre de usuario'
-                 style={errorBorder(pErrors.username)}
-                 {...registerProfile('username')}
-          />
-          { pErrors.username && <p className='text-red-500 text-sm'>{pErrors.username.message}</p> }
-          <p className='text-xs text-zinc-400'>El correo electrónico no se puede cambiar.</p>
-          <div className='flex justify-end mt-2'>
-            <button type='submit'
-                    disabled={savingProfile}
-                    className='bg-sky-600 hover:bg-sky-700 disabled:bg-zinc-600 text-white font-semibold px-4 py-2 rounded-md'
-            >
-              Guardar nombre
-            </button>
+      <section className='pixel bg-panel p-6 sm:p-8'>
+        <form onSubmit={onSubmitProfile} noValidate>
+          <Campo etiqueta={t.cuenta.usuario} ayuda={t.cuenta.correoFijo} autoComplete='username'
+                 error={pErrors.username} {...registerProfile('username')} />
+          <div className='flex justify-end'>
+            <button type='submit' disabled={savingProfile} className='boton boton-principal'>{t.cuenta.guardarNombre}</button>
           </div>
         </form>
-      </div>
+      </section>
 
-      {/* Cambiar contraseña */}
-      <div className='bg-zinc-800 max-w-2xl w-full p-8 rounded-md'>
-        <div className='flex justify-between items-center mb-2'>
-          <h2 className='text-xl font-bold'>Cambiar contraseña</h2>
-          <button type='button'
-                  className='flex items-center gap-1 text-sm text-zinc-300 hover:text-white'
-                  onClick={() => setPasswordsShown(!passwordsShown)}
-          >
-            <EyeIcon size={20} /> { passwordsShown ? 'Ocultar' : 'Mostrar' }
-          </button>
-        </div>
-        <form onSubmit={onSubmitPassword}>
-          <label htmlFor='currentPassword'>Contraseña actual</label>
-          <input id='currentPassword'
-                 type={passwordsShown ? 'text' : 'password'}
-                 autoComplete='current-password'
-                 className={inputClass}
-                 style={errorBorder(wErrors.currentPassword)}
-                 {...registerPassword('currentPassword')}
-          />
-          { wErrors.currentPassword && <p className='text-red-500 text-sm'>{wErrors.currentPassword.message}</p> }
-
-          <label htmlFor='newPassword'>Nueva contraseña</label>
-          <input id='newPassword'
-                 type={passwordsShown ? 'text' : 'password'}
-                 autoComplete='new-password'
-                 className={inputClass}
-                 style={errorBorder(wErrors.newPassword)}
-                 {...registerPassword('newPassword')}
-          />
-          { wErrors.newPassword && <p className='text-red-500 text-sm'>{wErrors.newPassword.message}</p> }
-
-          <label htmlFor='confirm'>Confirmar nueva contraseña</label>
-          <input id='confirm'
-                 type={passwordsShown ? 'text' : 'password'}
-                 autoComplete='new-password'
-                 className={inputClass}
-                 style={errorBorder(wErrors.confirm)}
-                 {...registerPassword('confirm')}
-          />
-          { wErrors.confirm && <p className='text-red-500 text-sm'>{wErrors.confirm.message}</p> }
-
-          <div className='flex justify-end mt-2'>
-            <button type='submit'
-                    disabled={savingPassword}
-                    className='bg-sky-600 hover:bg-sky-700 disabled:bg-zinc-600 text-white font-semibold px-4 py-2 rounded-md'
-            >
-              Cambiar contraseña
-            </button>
+      <section className='pixel bg-panel p-6 sm:p-8'>
+        <h2 className='mb-4 text-2xl font-semibold'>{t.cuenta.cambiarContrasena}</h2>
+        <form onSubmit={onSubmitPassword} noValidate>
+          <CampoContrasena etiqueta={t.cuenta.actual} autoComplete='current-password'
+                           error={wErrors.currentPassword} {...registerPassword('currentPassword')} />
+          <CampoContrasena etiqueta={t.cuenta.nueva} autoComplete='new-password'
+                           error={wErrors.newPassword} {...registerPassword('newPassword')} />
+          <CampoContrasena etiqueta={t.cuenta.confirmarNueva} autoComplete='new-password'
+                           error={wErrors.confirm} {...registerPassword('confirm')} />
+          <div className='flex justify-end'>
+            <button type='submit' disabled={savingPassword} className='boton boton-principal'>{t.cuenta.cambiarContrasena}</button>
           </div>
         </form>
-      </div>
+      </section>
     </div>
   )
 }

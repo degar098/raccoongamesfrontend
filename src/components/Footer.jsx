@@ -1,16 +1,17 @@
-import { Link } from "react-router";
+import { Link } from 'react-router';
+import { useIdioma } from '../i18n/IdiomaContext';
 
-// Pie de página de la tienda
 function Footer() {
-  return (
-    <footer className="mb-3 border-t border-zinc-700 py-6 px-10 flex flex-wrap justify-between gap-4 text-sm text-zinc-300">
-      <Link to='/' className="hover:text-white">RaccoonGames.com</Link>
-      <div className="flex flex-wrap gap-x-8 gap-y-2">
-        <span>&copy;2026 Edgar De Leon Ortega</span>
-        <Link to='/privacidad' className="hover:text-white hover:underline">Política de Privacidad</Link>
-      </div>
-    </footer>
-  )
+    const { t } = useIdioma();
+    return (
+        <footer className='mt-12 flex flex-wrap justify-between gap-x-8 gap-y-2 border-t-3 border-linea-suave py-6 text-sm text-suave'>
+            <span>© 2026 Edgar De León Ortega</span>
+            <div className='flex flex-wrap gap-x-6 gap-y-2'>
+                <a href='https://github.com/degar098/raccoongamesfrontend' className='hover:text-tinta hover:underline'>GitHub</a>
+                <Link to='/privacidad' className='hover:text-tinta hover:underline'>{t.nav.privacidad}</Link>
+            </div>
+        </footer>
+    );
 }
 
-export default Footer
+export default Footer;

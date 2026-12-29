@@ -2,26 +2,26 @@ import { z } from 'zod';
 
 export const registerSchema = z.object({
     username: z
-        .string('Nombre de usuario requerido')
-        .min(5, 'El nombre de usuario debe tener al menos 5 caracteres')
-        .max(20, 'El nombre de usuario no puede tener más de 20 caracteres')
-        .regex(/^[a-zA-Z0-9_]+$/, 'El nombre de usuario solo puede contener letras, números y guion bajo'),
+        .string('requerido')
+        .min(5, 'usuarioCorto')
+        .max(20, 'usuarioLargo')
+        .regex(/^[a-zA-Z0-9_]+$/, 'usuarioFormato'),
 
     email: z.email({
         error: (email) => email.input === undefined
-            ? 'Email es requerido'
-            : 'Formato de email incorrecto'
+            ? 'requerido'
+            : 'correo'
     }),
     password: z
-        .string('Contraseña requerida')
-        .min(6, 'La contraseña debe tener al menos 6 caracteres')
-        .max(20, 'Contraseña demasiado larga'),
+        .string('requerido')
+        .min(6, 'contrasenaCorta')
+        .max(20, 'contrasenaLarga'),
     confirm: z
-        .string('Confirma la contraseña')
-        .min(6, 'La confirmación debe tener al menos 6 caracteres')
-        .max(20, 'Confirmación demasiado larga')
+        .string('requerido')
+        .min(6, 'contrasenaCorta')
+        .max(20, 'contrasenaLarga')
 })
     .refine((data) => data.password === data.confirm, {
-        message: "Las contraseñas no coinciden",
+        message: 'noCoinciden',
         path: ["confirm"]
     });

@@ -6,19 +6,16 @@ import { createOrderRequest, updateStatusOrderRequest, confirmPaymentRequest,
          getOrderByIdRequest, deleteOrderRequest
        } from '../api/orders';
 import { toast } from 'react-toastify';
-import { ESTATUS } from '../utils/orderOptions';
-import { labelOf } from '../utils/productOptions';
+import { useIdioma } from '../i18n/IdiomaContext';
+import { mensajesDeError } from '../i18n/servidor';
 
-const getErrorMessages = (error, defaultMessage) => {
-    const message = error.response?.data?.message;
-    if (Array.isArray(message)) return message;
-    if (message) return [message];
-    return [defaultMessage];
-};
 
 export const OrdersProvider = ({ children }) => {
     const { isAdmin } = useAuth();
-    const [orders, setOrders] = useState([]);
+    const i18n = useIdioma();
+    const { t } = i18n;
+    // null mientras llega la primera respuesta, para no decir "no hay pedidos" antes de tiempo
+    const [orders, setOrders] = useState(null);
     const [errors, setErrors] = useState([]);
 
     useEffect(() => {
@@ -30,9 +27,9 @@ export const OrdersProvider = ({ children }) => {
         }
     }, [errors]);
 
-    const showError = (error, defaultMessage) => {
-        const messages = getErrorMessages(error, defaultMessage);
-        toast.error(messages.join(', '));
+    const showError = (error) => {
+        const messages = mensajesDeError(error, i18n);
+        toast.error(messages.join(' '));
         setErrors(messages);
     };
 
@@ -43,7 +40,8 @@ export const OrdersProvider = ({ children }) => {
                 : await getUserOrderRequest();
             setOrders(res.data);
         } catch (error) {
-            showError(error, 'Error al obtener los pedidos');
+            showError(error);
+            setOrders((previos) => previos ?? []);
         }
     };
 
@@ -51,10 +49,10 @@ export const OrdersProvider = ({ children }) => {
         try {
             await createOrderRequest(order);
             await getOrders();
-            toast.success('Pedido creado correctamente');
+            toast.success(t.pedidos.creado);
             return true;
         } catch (error) {
-            showError(error, 'Error al crear el pedido');
+            showError(error);
             return false;
         }
     };
@@ -63,10 +61,10 @@ export const OrdersProvider = ({ children }) => {
         try {
             await updateStatusOrderRequest(id, estatus);
             await getOrders();
-            toast.success('Estatus del pedido actualizado a ' + labelOf(ESTATUS, estatus.estatus));
+            toast.success(t.pedidos.actualizado(t.pedidos.estatus[estatus.estatus]));
             return true;
         } catch (error) {
-            showError(error, 'Error al actualizar el estatus del pedido');
+            showError(error);
             return false;
         }
     };
@@ -75,10 +73,10 @@ export const OrdersProvider = ({ children }) => {
         try {
             await confirmPaymentRequest(id);
             await getOrders();
-            toast.success('Pago confirmado correctamente');
+            toast.success(t.pedidos.pagoConfirmado);
             return true;
         } catch (error) {
-            showError(error, 'Error al confirmar el pago');
+            showError(error);
             return false;
         }
     };
@@ -88,7 +86,7 @@ export const OrdersProvider = ({ children }) => {
             const res = await getOrderByIdRequest(id);
             return res.data;
         } catch (error) {
-            showError(error, 'Error al obtener el pedido');
+            showError(error);
         }
     };
 
@@ -96,10 +94,10 @@ export const OrdersProvider = ({ children }) => {
         try {
             await deleteOrderRequest(id);
             await getOrders();
-            toast.success('Pedido eliminado correctamente');
+            toast.success(t.pedidos.borrado);
             return true;
         } catch (error) {
-            showError(error, 'Error al eliminar el pedido');
+            showError(error);
             return false;
         }
     };

@@ -3,7 +3,10 @@ import AddAddress from "../components/AddAddress";
 import AddPayment from "../components/AddPayment";
 import { useProducts } from "../context/UseProductContext";
 import { useEffect, useRef } from "react";
-import { useNavigate, Link } from "react-router";
+import { useNavigate } from "react-router";
+import PasosCompra from "../components/PasosCompra";
+import Cargando from "../components/ui/Cargando";
+import { useIdioma } from "../i18n/IdiomaContext";
 import { useOrders } from "../context/UseOrdersContext";
 
 function SalesPage() {
@@ -11,16 +14,13 @@ function SalesPage() {
           initOrder, stepOrder, clearCart } = useProducts();
   const { createOrder } = useOrders();
 
+  const { t } = useIdioma();
   const navigate = useNavigate();
 
   const isProcessing = useRef(false);
 
-  const steps = [
-    "Confirmar pedido",
-    "Información de pago",
-    cartHasPhysical ? "Dirección de envío" : "Sin envío (digital)",
-    "Finalizar"
-  ];
+  const [pedido, pago, envio, listo] = t.compra.pasos;
+  const steps = [pedido, pago, cartHasPhysical ? envio : t.compra.sinEnvio, listo];
 
 
   useEffect( ()=>{
@@ -81,64 +81,12 @@ function SalesPage() {
   }, [stepOrder]);
 
   return (
-    <div className='w-full max-w-4xl mx-auto p-6'>
-
-      {/*Stepper*/}
-      <div className='flex items-center justify-between mb-8'>
-        {
-          steps.map( (step, index)=>(
-            <div key={index} className='flex-1'>
-              <div className='relative flex items-center justify-center'>
-                <div
-                  className={`relative z-10 w-10 h-10 flex items-center justify-center rounded-full text-white
-                    ${
-                      stepOrder >= index + 1
-                        ? "bg-blue-500"
-                        : "bg-gray-300"
-                    }
-                  `}
-                >
-                  { index + 1}
-                </div>
-                {
-                  index < steps.length - 1 && (
-                    <div
-                      className={`absolute w-full h-1
-                        ${
-                          stepOrder > index + 1
-                            ? "bg-blue-500"
-                            : "bg-gray-300"
-                        }
-                      `}
-                      style={{ left: "10%", transform: "translateX(50%)" }}
-                    ></div>
-                  )
-                }
-              </div>
-              <p className={`text-center text-xs mt-2
-                    ${ stepOrder >= index + 1 ? "text-blue-500" : "text-gray-400" }`}>
-                {step}
-              </p>
-            </div>
-          ))
-        }
-      </div>
-
-      {/* Step Content*/}
-      <div className='mb-4'>
-        { stepOrder === 1 && <CartResume /> }
-        { stepOrder === 2 && <AddPayment /> }
-        { stepOrder === 3 && <AddAddress /> }
-        { stepOrder === 4 && (
-          <p className='text-center text-lg font-bold'>Procesando pedido...</p>
-        )}
-        { stepOrder === 0 && (
-          <div className='text-center'>
-            <p className='text-lg font-bold mb-4'>¡Pedido realizado!</p>
-            <Link to='/getallproducts' className='text-sky-500'>Seguir comprando</Link>
-          </div>
-        )}
-      </div>
+    <div className='mx-auto w-full max-w-3xl'>
+      { stepOrder > 0 && <PasosCompra pasos={steps} actual={stepOrder} /> }
+      { stepOrder === 1 && <CartResume /> }
+      { stepOrder === 2 && <AddPayment /> }
+      { stepOrder === 3 && <AddAddress /> }
+      { (stepOrder === 4 || stepOrder === 0) && <Cargando texto={t.compra.procesando} /> }
     </div>
   )
 }

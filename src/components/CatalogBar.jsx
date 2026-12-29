@@ -1,10 +1,13 @@
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { IoMenu, IoCheckmark } from 'react-icons/io5';
+import { useIdioma } from '../i18n/IdiomaContext';
+import { claseMenu, claseOpcion } from './menu';
+import Icono from './ui/Icono';
 import { useProducts } from '../context/UseProductContext';
 import { isCatalogPath, readFilters, filtersToParams, genresOf, PLATAFORMAS_BARRA } from '../utils/catalogFilters';
 
 function CatalogBar() {
+  const { t } = useIdioma();
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -31,56 +34,48 @@ function CatalogBar() {
   };
 
   return (
-    <div className='flex flex-wrap items-stretch justify-between border-t border-zinc-600'>
-      <div className='flex flex-wrap'>
+    <div className='flex flex-wrap items-stretch justify-between border-t-3 border-linea'>
+      <div className='grid grow grid-cols-2 sm:flex sm:grow-0'>
         {
-          PLATAFORMAS_BARRA.map((p) => (
-            <label key={p.value}
-                   className={`flex items-center gap-2 px-5 py-2 border-r border-zinc-600 cursor-pointer select-none
-                               hover:bg-zinc-600 ${filters.plataformas.includes(p.value) ? 'bg-zinc-600' : ''}`}
-            >
-              <input type='checkbox'
-                     className='size-4 accent-yellow-500 cursor-pointer'
-                     checked={filters.plataformas.includes(p.value)}
-                     onChange={() => togglePlatform(p.value)}
-              />
-              {p.label}
-            </label>
-          ))
+          PLATAFORMAS_BARRA.map((p) => {
+            const activa = filters.plataformas.includes(p.value);
+            return (
+              <button key={p.value}
+                      type='button'
+                      aria-pressed={activa}
+                      onClick={() => togglePlatform(p.value)}
+                      className={`flex items-center gap-2.5 px-4 py-1.5 font-pixel sm:py-2 text-xl hover:bg-panel2 sm:px-5 ${activa ? 'bg-panel2' : ''}`}
+              >
+                <span className='pixel flex size-3.5 items-center justify-center' style={{ background: p.color }}>
+                  { activa && <Icono nombre='palomita' size={12} className='text-white' /> }
+                </span>
+                {p.label}
+              </button>
+            )
+          })
         }
       </div>
+
       <Menu>
         <MenuButton onClick={loadGenres}
-                    className='flex items-center gap-3 px-5 py-2 border-l border-zinc-600 hover:bg-zinc-600 data-open:bg-zinc-600 focus:outline-none'>
-          { filters.genero ? `Categoría: ${filters.genero}` : 'Categorías' }
-          <IoMenu size={22} />
+                    className='flex items-center gap-2.5 px-4 py-1.5 font-pixel sm:py-2 text-xl hover:bg-panel2 data-open:bg-panel2 sm:px-5'>
+          { filters.genero ? t.catalogo.categoria(filters.genero) : t.catalogo.categorias }
+          <Icono nombre='abajo' size={14} />
         </MenuButton>
-        <MenuItems
-          transition
-          anchor='bottom end'
-          className='w-56 max-h-80 overflow-y-auto origin-top-right rounded-xl border border-white/5 bg-zinc-800 p-1 text-sm/6 text-white
-                     transition duration-100 ease-out [--anchor-gap:--spacing(1)] focus:outline-none data-closed:scale-95 data-closed:opacity-0 z-20'
-        >
-          <MenuItem>
-            <button className='flex w-full items-center gap-2 rounded-lg px-3 py-1.5 data-focus:bg-white/10'
-                    onClick={() => apply({ genero: '' })}>
-              <IoCheckmark className={`size-4 ${filters.genero ? 'invisible' : ''}`} />
-              Todas las categorías
-            </button>
-          </MenuItem>
+        <MenuItems transition anchor='bottom end' className={claseMenu}>
           {
-            genres.length > 0 && <div className='my-1 h-px bg-white/10' />
-          }
-          {
-            genres.map((genre) => (
-              <MenuItem key={genre}>
-                <button className='flex w-full items-center gap-2 rounded-lg px-3 py-1.5 data-focus:bg-white/10'
-                        onClick={() => apply({ genero: genre })}>
-                  <IoCheckmark className={`size-4 ${filters.genero.toLowerCase() === genre.toLowerCase() ? '' : 'invisible'}`} />
-                  {genre}
-                </button>
-              </MenuItem>
-            ))
+            // El primero, vacío, es "todas"
+            ['', ...genres].map((genre) => {
+              const elegido = filters.genero.toLowerCase() === genre.toLowerCase();
+              return (
+                <MenuItem key={genre}>
+                  <button className={claseOpcion} aria-current={elegido} onClick={() => apply({ genero: genre })}>
+                    <Icono nombre='palomita' size={16} className={elegido ? '' : 'invisible'} />
+                    { genre || t.catalogo.todas }
+                  </button>
+                </MenuItem>
+              )
+            })
           }
         </MenuItems>
       </Menu>

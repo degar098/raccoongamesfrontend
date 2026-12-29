@@ -5,21 +5,10 @@ export const PLATAFORMAS = [
     { value: 'nintendo', label: 'Nintendo' },
 ];
 
-export const FORMATOS = [
-    { value: 'fisico', label: 'Físico' },
-    { value: 'digital', label: 'Digital (código)' },
-];
+// Los nombres de formatos y condiciones están en i18n
+export const FORMATOS = ['fisico', 'digital'];
 
-export const CONDICIONES = [
-    { value: 'nuevo', label: 'Nuevo' },
-    { value: 'seminuevo', label: 'Seminuevo' },
-];
-
-export const labelOf = (options, value) =>
-    options.find((option) => option.value === value)?.label ?? value;
-
-export const formatPrice = (precio) =>
-    Number(precio).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+export const CONDICIONES = ['nuevo', 'seminuevo'];
 
 export const maxAvailable = (product) =>
     product.formato === 'digital' ? (product.disponibles ?? 0) : product.stock;

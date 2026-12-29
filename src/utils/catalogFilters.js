@@ -2,10 +2,10 @@ export const CATALOG_PATHS = ['/', '/getallproducts'];
 export const isCatalogPath = (pathname) => CATALOG_PATHS.includes(pathname);
 
 export const PLATAFORMAS_BARRA = [
-    { value: 'xbox', label: 'Xbox' },
-    { value: 'playstation', label: 'PlayStation' },
-    { value: 'nintendo', label: 'Nintendo' },
-    { value: 'steam', label: 'Steam' },
+    { value: 'xbox', label: 'Xbox', color: '#3db05c' },
+    { value: 'playstation', label: 'PlayStation', color: '#1c6ea4' },
+    { value: 'nintendo', label: 'Nintendo', color: '#e5484d' },
+    { value: 'steam', label: 'Steam', color: '#8d94a8' },
 ];
 
 const normalize = (text) => String(text ?? '').trim().toLowerCase().replace(/\s+/g, ' ');

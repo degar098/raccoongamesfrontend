@@ -25,31 +25,31 @@ const pickupSchema = z.object({
     paymentMethod: z.literal('pickup'), 
     userName: z.string()
                 .trim()
-                .min(3, 'El nombre debe tener al menos 3 caracteres')
-                .max(50, 'El nombre es demasiado largo')
+                .min(3, 'nombreRecoge')
+                .max(50, 'nombreLargo')
 }); 
 
 const cardSchema = z.object({
     paymentMethod: z.literal('card'), 
     cardName: z.string() 
                 .trim()
-                .min(3, 'El nombre debe tener al menos 3 caracteres')
-                .max(50, 'El nombre es demasiado largo')
-                .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/, {
-                    message: 'Solo se permiten letras y espacios'
+                .min(3, 'nombreRecoge')
+                .max(50, 'nombreLargo')
+                .regex(/^[\p{L}\p{M}\s.'-]+$/u, {
+                    message: 'nombreFormato'
                 }),
     cardNumber: z.string()
                  .trim()
-                 .min(1, 'El numero de la tarjeta es requerido')
+                 .min(1, 'requerido')
                  .transform( val => val.replace(/\s+/g, ''))
-                 .refine( val => /^\d+$/.test(val), 'Solo se permiten números')
-                 .refine( val => val.length >= 13 && val.length <=19, 'Longitud inválida')
-                 .refine( val => validateCard(val), 'Número de tarjeta inválido'),
+                 .refine( val => /^\d+$/.test(val), 'tarjeta')
+                 .refine( val => val.length >= 13 && val.length <=19, 'tarjeta')
+                 .refine( val => validateCard(val), 'tarjeta'),
 
     expirationDate: z.string() 
                 .trim()
-                .min(1, 'La fecha de expiración es requerida')
-                .regex(/^(0[1-9]|1[0-2])\/?([0-9]{2})$/, 'Formato inválido (MM/YY)' )
+                .min(1, 'requerido')
+                .regex(/^(0[1-9]|1[0-2])\/?([0-9]{2})$/, 'vencimiento' )
                 .refine( (date)=> {
                     const [month, year] = date.split('/');
                     const currentYear = new Date().getFullYear() % 100;
@@ -62,12 +62,12 @@ const cardSchema = z.object({
                     if(expYear === currentYear && expMonth < currentMonth) return false;
 
                     return true;
-                }, 'La tarjeta está expirada o la fecha es inválida'),
+                }, 'vencida'),
 ccv: z.string() 
       .trim()
-      .min(1, 'El CCV es requerido')
-      .regex(/^\d+$/, 'Solo se permiten números')
-      .refine(val => val.length === 3, 'CCV debe tener 3 dígitos'),
+      .min(1, 'requerido')
+      .regex(/^\d+$/, 'ccv')
+      .refine(val => val.length === 3, 'ccv'),
 }); 
 
 export const paymentSchema = z.discriminatedUnion('paymentMethod', [

@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useIdioma } from '../i18n/IdiomaContext';
 
 
 function Description({ text, className = '' }) {
+  const { t } = useIdioma();
   const [expanded, setExpanded] = useState(false);
   if (!text?.trim()) return null;
 
@@ -9,17 +11,17 @@ function Description({ text, className = '' }) {
 
   return (
     <div className={className}>
-      <p className={`text-sm text-zinc-300 whitespace-pre-line break-words ${isLong && !expanded ? 'line-clamp-3' : ''}`}>
+      <p className={`text-sm text-suave whitespace-pre-line break-words ${isLong && !expanded ? 'line-clamp-3' : ''}`}>
         {text.trim()}
       </p>
       {
         isLong && (
           <button type='button'
-                  className='text-xs text-sky-400 hover:text-sky-300 hover:underline mt-1'
+                  className='enlace mt-1 text-sm'
                   aria-expanded={expanded}
                   onClick={() => setExpanded(!expanded)}
           >
-            { expanded ? 'Ver menos' : 'Ver más' }
+            { expanded ? t.catalogo.verMenos : t.catalogo.verMas }
           </button>
         )
       }

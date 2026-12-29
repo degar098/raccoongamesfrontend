@@ -1,6 +1,6 @@
 # RaccoonGames · Frontend
 
-Interfaz web del e-commerce **RaccoonGames**, una tienda en línea de videojuegos físicos (nuevos y seminuevos) y códigos digitales para PlayStation, Xbox, Nintendo y Steam.
+Interfaz web del e-commerce **RaccoonGames**, una tienda en línea de videojuegos: físicos (nuevos y seminuevos) y digitales para PlayStation, Xbox y Nintendo, y códigos digitales para Steam.
 
 **Demo:** [raccoongamesfrontend.onrender.com](https://raccoongamesfrontend.onrender.com) · **API:** [degar098/raccoongamesbackend](https://github.com/degar098/raccoongamesbackend)
 
@@ -13,9 +13,20 @@ Interfaz web del e-commerce **RaccoonGames**, una tienda en línea de videojuego
 ![Zod](https://img.shields.io/badge/Zod-3E67B1?logo=zod&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-46E3B7?logo=render&logoColor=black)
 
-<!-- Agrega aquí una o dos capturas, por ejemplo:
-![Catálogo](docs/catalogo.png)
--->
+![La tienda pasa de día a noche con el modo oscuro](docs/dia-noche.gif)
+
+| Catálogo | Compra por pasos | Pedidos |
+| --- | --- | --- |
+| ![Catálogo de juegos](docs/catalogo.png) | ![Pasos de la compra](docs/compra.png) | ![Seguimiento de pedidos](docs/pedidos.png) |
+
+Los juegos de las capturas son inventados.
+
+## Diseño
+
+- **Pixel art dibujado con código:** el mapache, la tienda y los iconos son matrices de colores que se convierten en SVG, sin archivos de imagen.
+- **Modo claro y oscuro:** en la tienda se hace de noche, se prende el letrero y sale la luna.
+- **Animaciones por cuadros:** la máquina de arcade juega sola, al agregar un juego vuela una moneda al carrito y el mapache camina entre los pasos de la compra. Se detienen si el sistema pide reducir el movimiento.
+- **7 idiomas:** español, inglés, alemán, francés, italiano, chino simplificado y japonés. También cambian fechas, precios y mensajes de error. Los títulos y descripciones de los juegos se muestran como los escribe el administrador.
 
 ## Funcionalidades
 
@@ -36,9 +47,9 @@ Interfaz web del e-commerce **RaccoonGames**, una tienda en línea de videojuego
 | Área | Herramientas |
 | --- | --- |
 | Interfaz | React 19, React Router, React Compiler |
-| Estilos | Tailwind CSS 4, Headless UI, Material UI, React Icons |
+| Estilos | Tailwind CSS 4, Headless UI, letra Jersey 15 |
 | Formularios y validación | React Hook Form, Zod |
-| Estado global | React Context (sesión, productos/carrito y pedidos) |
+| Estado global | React Context (sesión, productos/carrito, pedidos, tema e idioma) |
 | Peticiones HTTP | Axios con cookies (`withCredentials`) |
 | Notificaciones | React Toastify |
 | Herramientas | Vite, Oxlint |
@@ -50,8 +61,11 @@ Interfaz web del e-commerce **RaccoonGames**, una tienda en línea de videojuego
 src/
 ├── api/          # Llamadas a la API (auth, productos, códigos, pedidos)
 ├── components/   # Navbar por rol, carrito, pasos de compra, tarjetas
-├── context/      # Contextos de sesión, productos/carrito y pedidos
+│   └── ui/       # Campos, avisos, iconos y el mapache
+├── context/      # Contextos de sesión, productos/carrito, pedidos y tema
+├── i18n/         # Textos de cada idioma
 ├── pages/        # Catálogo, login, registro, perfil, inventario, pedidos…
+├── pixel/        # Dibujos: mapache, tienda e iconos
 ├── schemas/      # Esquemas Zod de los formularios
 ├── utils/        # Filtros del catálogo y opciones de productos/pedidos
 ├── App.jsx       # Rutas públicas y protegidas
@@ -86,6 +100,7 @@ npm run dev       # servidor de desarrollo en http://localhost:5173
 npm run build     # compilación para producción
 npm run preview   # vista previa de la compilación
 npm run lint      # revisión de código con Oxlint
+npm run idiomas   # revisa que ningún idioma tenga textos de más o de menos
 ```
 
 ## Autor

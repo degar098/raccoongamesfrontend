@@ -1,140 +1,73 @@
-import { IoCartOutline, IoTrashBinOutline, IoBagCheckOutline } from "react-icons/io5";
-import { useNavigate } from "react-router";
-import { useProducts } from "../context/UseProductContext";
-import Tooltip from "@mui/material/Tooltip";
-import { formatPrice } from "../utils/productOptions";
+import { Link, useNavigate } from 'react-router';
+import { useProducts } from '../context/UseProductContext';
+import { useIdioma } from '../i18n/IdiomaContext';
+import { maxAvailable } from '../utils/productOptions';
+import Plataforma from './Plataforma';
+import Totales from './Totales';
+import Icono from './ui/Icono';
+import Vacio from './ui/Vacio';
 
 function Cart() {
-    const { cart, 
-            incProduct, decProduct, 
-            removeProduct, getTotalProducts,
-            calculateSubTotal, calculateIva, calculateTotal,
-            updateStepOrder } = useProducts();
+    const { cart, incProduct, decProduct, removeProduct, updateStepOrder } = useProducts();
+    const { t, precio } = useIdioma();
     const navigate = useNavigate();
 
-    const handleProcess = ()=>{
+    if (cart.length === 0)
+        return (
+            <Vacio titulo={t.carrito.vacio} texto={t.carrito.vacioTexto} animo='dormido'>
+                <Link to='/getallproducts' className='boton boton-principal'>{t.carrito.irTienda}</Link>
+            </Vacio>
+        );
+
+    const handleProcess = () => {
         updateStepOrder(1);
         navigate('/sale');
     };
 
-  return (
-    <div className="top-0 left-0 w-full h-full bg-white/10 flex
-                    justify-center items-center m-3 p-3">
-        <div className="w-full max-w-3xl bg-white shadow-lg py-2 rounded-md">
-            <h2 className="flex justify-between items-center text-sm
-                            font-bold text-gray-950 border-b
-                            border-gray-300 py-3 px-4 mb-4">
-                Carrito de Compras.
-                <IoCartOutline size={30}/>
-            </h2>
-            <div className="flex flex-col px-4 pb-4">
-                {
-                    cart.length > 0 ? (
-                        <table>
-                            <thead>
-                                <tr className="text-gray-700 text-xs font-bold py-1 px-1 text-left">
-                                    <th>Cant.</th>
-                                    <th>Nombre</th>
-                                    <th>Precio</th>
-                                    <th className="text-right">Total</th>
-                                    <th className="text-right">Opc.</th>
-                                </tr>
-                            </thead>
-                            <tbody className="text-gray-950 text-xs font-semibold py-1 px-1 text-left">
-                                {
-                                    cart.map ((product)=>(
-                                        <tr key={product._id}
-                                            className="hover:bg-gray-100"
-                                        >
-                                            <td>
-                                                <button type="button" className="m-1 p-1 text-sm font-bold text-red-500"
-                                                         onClick={()=>decProduct(product._id)}>
-                                                    -
-                                                </button>
-                                                {product.toSell}
-                                                <button type="button" className="m-1 p-1 text-sm font-bold text-green-500"
-                                                        onClick={()=>incProduct(product._id)}>
-                                                    +
-                                                </button>
-                                            </td>
-                                            <td>{product.titulo}</td>
-                                            <td>{formatPrice(product.precio)}</td>
-                                            <td className="text-right">
-                                                {formatPrice(product.toSell * product.precio)}
-                                            </td>
-                                            <td className='text-right'>
-                                                <div className='flex items-center justify-end'>
-                                                    <button type="button"
-                                                            className='m-1 p-1 text-sm font-bold text-yellow-500 text-right'
-                                                            onClick={ ()=>removeProduct(product._id)}
-                                                    >
-                                                    <IoTrashBinOutline size={15} />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                }
-                            </tbody>
-                        </table>
-                    ): (
-                        <div>
-                            <p className="text-center text-green-700">El carrito está vacío</p>
+    return (
+        <section className='pixel mx-auto max-w-3xl bg-panel p-5 sm:p-7'>
+            <h1 className='text-3xl font-bold'>{t.carrito.titulo}</h1>
+            <ul className='mt-4 divide-y-3 divide-linea-suave'>
+                {cart.map((product) => (
+                    <li key={product._id} className='flex flex-wrap items-center gap-x-4 gap-y-2 py-4'>
+                        <img src={product.imagen} alt='' className='h-20 w-16 bg-panel2 object-contain' />
+                        <div className='min-w-0 flex-1 basis-40'>
+                            <h2 className='text-lg leading-tight'>{product.titulo}</h2>
+                            <div className='mt-1 flex flex-wrap gap-1.5'>
+                                <Plataforma valor={product.plataforma} />
+                                <span className='etiqueta'>
+                                    { product.formato === 'digital' ? t.catalogo.digital : t.catalogo[product.condicion] }
+                                </span>
+                            </div>
                         </div>
-                    )
-                }
-            </div>
-            <div className="border-t border-gray-300 flex justify-between items-center px-4 pt-2">
-                <div className="flex justify-between items-center text-sm font-medium text-gray-700">
-                    Total de productos
-                </div>
-                <div className="flex justify-between items-center text-sm font-medium text-gray-700">
-                    {getTotalProducts}
-                </div>
-            </div>
-            <div className="border-t border-gray-300 flex justify-between items-center px-4 pt-2">
-                <div className="flex justify-between items-center text-sm font-medium text-gray-700">
-                    Subtotal (sin IVA)
-                </div>
-                <div className="flex justify-between items-center text-sm font-medium text-gray-700">
-                    {formatPrice(calculateSubTotal)}
-                </div>
-            </div>
-            <div className="border-t border-gray-300 flex justify-between items-center px-4 pt-2">
-                <div className="flex justify-between items-center text-sm font-medium text-gray-700">
-                    IVA (16%) incluido
-                </div>
-                <div className="flex justify-between items-center text-sm font-medium text-gray-700">
-                    {formatPrice(calculateIva)}
-                </div>
-            </div>
-            <div className="border-t border-gray-300 flex justify-between items-center px-4 pt-2">
-                <div className="flex justify-between items-center text-sm font-medium text-gray-700">
-                    Total
-                </div>
-                <div className="flex justify-between items-center text-sm font-medium text-gray-700">
-                    {formatPrice(calculateTotal)}
-                </div>
-            </div>
-                <div className='border-t border-gray-300 flex justify-end items-end px-4 pt-2'>
-                    <Tooltip title='Procesar'>
-                        <button type="button"
-                                className={` flex justify-between items-center
-                                        text-white px-4 py-2 rounded-lg text-sm
-                                        ${ getTotalProducts === 0 ?
-                                            "pointer-events-none bg-green-100 hover:bg-green-200"
-                                            : "bg-green-500 hover:bg-green-600"
-                                        }
-                                `}
-                                onClick={ ( )=> handleProcess() }
-                        >
-                        Procesar <IoBagCheckOutline className='ml-2' size={30} />
+                        <div className='flex items-center'>
+                            <button type='button' className='boton boton-icono' aria-label={t.carrito.menos(product.titulo)}
+                                    onClick={() => decProduct(product._id)}>
+                                <Icono nombre='menos' size={14} />
+                            </button>
+                            <span className='w-9 text-center font-pixel text-xl'>{product.toSell}</span>
+                            <button type='button' className='boton boton-icono' aria-label={t.carrito.mas(product.titulo)}
+                                    disabled={product.toSell >= maxAvailable(product)}
+                                    onClick={() => incProduct(product._id)}>
+                                <Icono nombre='mas' size={14} />
+                            </button>
+                        </div>
+                        <span className='ml-auto text-right sm:w-28 font-pixel text-xl'>{precio(product.toSell * product.precio)}</span>
+                        <button type='button' className='p-2 text-suave hover:text-rojo' aria-label={t.carrito.quitar(product.titulo)}
+                                onClick={() => removeProduct(product._id)}>
+                            <Icono nombre='basura' />
                         </button>
-                    </Tooltip>
-                </div>
-        </div>
-    </div>
-  )
+                    </li>
+                ))}
+            </ul>
+            <Totales />
+            <div className='mt-5 flex justify-end'>
+                <button type='button' className='boton boton-principal text-2xl' onClick={handleProcess}>
+                    {t.carrito.pagar} <Icono nombre='derecha' />
+                </button>
+            </div>
+        </section>
+    )
 }
 
-export default Cart
+export default Cart;

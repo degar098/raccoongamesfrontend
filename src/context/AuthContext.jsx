@@ -3,8 +3,12 @@ import { registerRequest, loginRequest, verifyTokenRequest, logoutRequest,
          updateProfileRequest, changePasswordRequest } from '../api/auth';
 import { toast } from 'react-toastify';
 import { AuthContext } from "./UseAuthContext";
+import { useIdioma } from "../i18n/IdiomaContext";
+import { mensajesDeError } from "../i18n/servidor";
 
 export const AuthProvider = ({children}) => {
+    const i18n = useIdioma();
+    const { t } = i18n;
     const [user, setUser] = useState(null); 
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [errors, setErrors] = useState([]);
@@ -18,7 +22,7 @@ export const AuthProvider = ({children}) => {
             setIsAuthenticated(true);
             setIsAdmin(false); 
         }catch (error){
-            setErrors(error.response?.data?.message ?? ['No se pudo conectar con el servidor']);
+            setErrors(mensajesDeError(error, i18n));
         }
     }
 
@@ -29,7 +33,7 @@ export const AuthProvider = ({children}) => {
             setIsAuthenticated(true);
             setIsAdmin(res.data.isAdmin);
         }catch(error){
-            setErrors(error.response?.data?.message ?? ['No se pudo conectar con el servidor']);
+            setErrors(mensajesDeError(error, i18n));
         }
     }
 
@@ -43,19 +47,15 @@ export const AuthProvider = ({children}) => {
         setIsAdmin(false);
     }
 
-    const toastError = (error, defaultMessage) => {
-        const message = error.response?.data?.message;
-        toast.error(Array.isArray(message) ? message.join(', ') : (message ?? defaultMessage));
-    };
 
     const updateProfile = async (data) => {
         try{
             const res = await updateProfileRequest(data);
             setUser(res.data);
-            toast.success('Nombre de usuario actualizado');
+            toast.success(t.cuenta.nombreGuardado);
             return true;
         }catch(error){
-            toastError(error, 'Error al actualizar el perfil');
+            toast.error(mensajesDeError(error, i18n).join(' '));
             return false;
         }
     }
@@ -63,10 +63,10 @@ export const AuthProvider = ({children}) => {
     const changePassword = async (data) => {
         try{
             await changePasswordRequest(data);
-            toast.success('Contraseña actualizada correctamente');
+            toast.success(t.cuenta.contrasenaGuardada);
             return true;
         }catch(error){
-            toastError(error, 'Error al cambiar la contraseña');
+            toast.error(mensajesDeError(error, i18n).join(' '));
             return false;
         }
     }

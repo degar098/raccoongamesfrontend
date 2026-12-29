@@ -1,4 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router';
+import IdiomaProvider from './i18n/IdiomaProvider';
+import { TemaProvider } from './context/TemaContext';
+import { useTema } from './context/UseTemaContext';
 import { AuthProvider } from './context/AuthContext';
 import { ProductsProvider } from './context/ProductContext';
 import ProtectedRoute from './ProtectedRoute';
@@ -19,58 +22,68 @@ import Footer from './components/Footer';
 import { OrdersProvider } from './context/OrderContext';
 import IdValidator from './context/idValidator';
 import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+
+function Contenido() {
+  const { oscuro } = useTema();
+  return (
+    <div className='mx-auto flex min-h-screen max-w-7xl flex-col px-4 pt-4 sm:px-6'>
+      <Navbar/>
+      <ToastContainer
+        position='bottom-right'
+        autoClose={3000}
+        limit={3}
+        toastClassName='pixel'
+        theme={oscuro ? 'dark' : 'light'}
+      />
+      <main className='flex-1'>
+        <Routes>
+          <Route path='/' element={<AllProductPage/>}/>
+          <Route path='/login' element={<LoginPage/>}/>
+          <Route path='/register' element={<RegisterPage/>}/>
+          <Route path='/getallproducts' element={<AllProductPage/>}/>
+          <Route path='/privacidad' element={<PrivacyPage/>}/>
+
+          <Route element={<ProtectedRoute/>}>
+            <Route path='/profile' element={<ProfilePage/>}/>
+            <Route path='/products' element={<ProductsPage/>}/>
+            <Route path='/add-product' element={<ProductsFormPage/>}/>
+            <Route path='/products/:id' element={
+              <IdValidator>
+                <ProductsFormPage/>
+              </IdValidator>
+            }/>
+            <Route path='/products/:id/codes' element={
+              <IdValidator>
+                <CodesPage/>
+              </IdValidator>
+            }/>
+            <Route path='/cart' element={<Cart/>}/>
+            <Route path='/sale' element={<SalesPage/>}/>
+            <Route path='/orders' element={<OrdersPage/>}/>
+          </Route>
+          <Route path='*' element={<NotFound/>}/>
+        </Routes>
+      </main>
+      <Footer/>
+    </div>
+  )
+}
 
 function App() {
   return (
-    <AuthProvider>
-      <ProductsProvider>
-        <OrdersProvider>
-        <BrowserRouter>
-          <main className='container mx-auto px-10 min-h-screen flex flex-col'>
-            <Navbar/>
-            <ToastContainer
-              position='top-right'
-              autoClose={3000}
-              limit={3}
-              hideProgressBar={false}
-              theme='light'
-            />
-            <div className='flex-1 pb-10'>
-            <Routes>
-              <Route path='/' element={<AllProductPage/>}/>
-              <Route path='/login' element={<LoginPage/>}/>
-              <Route path='/register' element={<RegisterPage/>}/>
-              <Route path='/getallproducts' element={<AllProductPage/>}/>
-              <Route path='/privacidad' element={<PrivacyPage/>}/>
-
-              <Route element={<ProtectedRoute/>}>
-                <Route path='/profile' element={<ProfilePage/>}/>
-                <Route path='/products' element={<ProductsPage/>}/>
-                <Route path='/add-product' element={<ProductsFormPage/>}/>
-                <Route path='/products/:id' element={
-                  <IdValidator>
-                    <ProductsFormPage/>
-                  </IdValidator>
-                }/>
-                <Route path='/products/:id/codes' element={
-                  <IdValidator>
-                    <CodesPage/>
-                  </IdValidator>
-                }/>
-                <Route path='/cart' element={<Cart/>}/>
-                <Route path='/sale' element={<SalesPage/>}/>
-                <Route path='/orders' element={<OrdersPage/>}/>
-              </Route>
-              <Route path='*' element={<NotFound/>}/>
-            </Routes>
-            </div>
-            <Footer/>
-          </main>
-        </BrowserRouter>
-        </OrdersProvider>
-      </ProductsProvider>
-    </AuthProvider>
+    <TemaProvider>
+      <IdiomaProvider>
+        <AuthProvider>
+          <ProductsProvider>
+            <OrdersProvider>
+              <BrowserRouter>
+                <Contenido/>
+              </BrowserRouter>
+            </OrdersProvider>
+          </ProductsProvider>
+        </AuthProvider>
+      </IdiomaProvider>
+    </TemaProvider>
   )
 }
 

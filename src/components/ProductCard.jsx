@@ -1,122 +1,75 @@
-import { useProducts } from "../context/UseProductContext";
-import { useAuth } from "../context/UseAuthContext";
-import { Link, useNavigate } from "react-router";
-import { IoTrashBinSharp, IoPencilSharp, IoBagAddSharp, IoKeySharp } from 'react-icons/io5';
-import ToolTip from '@mui/material/Tooltip';
-import { toast } from "react-toastify";
-import { PLATAFORMAS, FORMATOS, CONDICIONES, labelOf, formatPrice, maxAvailable } from "../utils/productOptions";
-import Description from "./Description";
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { useProducts } from '../context/UseProductContext';
+import { useIdioma } from '../i18n/IdiomaContext';
+import ConfirmModal from './ConfirmModal';
+import Description from './Description';
+import Plataforma from './Plataforma';
+import Icono from './ui/Icono';
 
-function ProductCard({product}){
-    const { deleteProduct, addToCart } = useProducts();
-    const { isAdmin, isAuthenticated } = useAuth();
-    const navigate = useNavigate();
+// Tarjeta del inventario, solo para el administrador
+function ProductCard({ product }) {
+    const { deleteProduct } = useProducts();
+    const { t, precio } = useIdioma();
+    const [borrando, setBorrando] = useState(false);
     const isDigital = product.formato === 'digital';
-    const isSoldOut = maxAvailable(product) < 1;
+    const unidades = isDigital ? (product.disponibles ?? 0) : product.stock;
 
-    const handleAddToCart = () => {
-        if(!isAuthenticated){
-            toast.info('Inicia sesión para agregar productos al carrito');
-            navigate('/login');
-            return;
-        }
-        addToCart(product);
-    };
-
-    return(
-        <div className="bg-zinc-800 max-w-md w-full p-6 rounded-sm">
-            <header className="flex justify-between items-start gap-2">
-                <h1 className="text-2xl font-bold">
-                    {product.titulo}
-                </h1>
-                <span className="bg-sky-700 text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                    {labelOf(PLATAFORMAS, product.plataforma)}
-                </span>
-            </header>
-            { isAdmin ? (
-            <div className="flex gap-x-2 justify-end border-b-2 border-b-slate-200 my-2 py-2">
-                <ToolTip title="Eliminar">
-                    <button className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm"
-                            onClick={() => deleteProduct(product._id)}
-                    >
-                        <IoTrashBinSharp/>
-                    </button>
-                </ToolTip>
-                <ToolTip title="Actualizar">
-                    <Link to={'/products/' + product._id}
-                          className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm flex items-center"
-                    >
-                        <IoPencilSharp/>
-                    </Link>
-                </ToolTip>
+    return (
+        <article className='pixel flex gap-4 bg-panel p-4'>
+            <img src={product.imagen} alt='' className='h-32 w-24 shrink-0 bg-panel2 object-contain' loading='lazy' />
+            <div className='flex min-w-0 grow flex-col'>
+                <h2 className='text-xl leading-tight font-semibold wrap-anywhere'>{product.titulo}</h2>
+                <div className='mt-2 flex flex-wrap gap-1.5'>
+                    <Plataforma valor={product.plataforma} />
+                    <span className='etiqueta'>{t.producto.formatos[product.formato]}</span>
+                    { !isDigital && <span className='etiqueta'>{t.producto.condiciones[product.condicion]}</span> }
+                    <span className='etiqueta'>{product.genero}</span>
+                </div>
+                <Description text={product.descripcion} className='mt-2' />
                 {
-                    isDigital && (
-                        <ToolTip title="Códigos digitales">
-                            <Link to={'/products/' + product._id + '/codes'}
-                                  className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm flex items-center"
-                            >
-                                <IoKeySharp/>
-                            </Link>
-                        </ToolTip>
+                    product.condicion === 'seminuevo' && product.estadoDescripcion && (
+                        <p className='mt-1 text-sm text-suave'>{t.catalogo.estado(product.estadoDescripcion)}</p>
                     )
                 }
-            </div>
-            ) : (
-            <div className="flex items-center justify-end border-b-2 border-b-slate-200 my-2 py-2">
-                <ToolTip title={isSoldOut ? "Agotado" : "Agregar al carrito"}>
-                    <span>
-                        <button type="button"
-                                className="bg-yellow-500 hover:bg-yellow-600 disabled:bg-zinc-600 disabled:cursor-not-allowed
-                                           text-white px-4 py-2 rounded-lg text-sm"
-                                disabled={isSoldOut}
-                                onClick={handleAddToCart}
-                        >
-                            <IoBagAddSharp size={20}/>
+                <div className='mt-auto flex flex-wrap items-end justify-between gap-2 pt-3'>
+                    <div>
+                        <p className='font-pixel text-xl font-bold'>{precio(product.precio)}</p>
+                        <p className={`text-sm ${unidades < 1 ? 'font-semibold text-rojo' : 'text-suave'}`}>
+                            { isDigital ? t.producto.codigos(unidades) : t.producto.stock(unidades) }
+                        </p>
+                    </div>
+                    <div className='flex'>
+                        {
+                            isDigital && (
+                                <Link to={`/products/${product._id}/codes`} className='boton boton-icono boton-principal'
+                                      title={t.producto.verCodigos(product.titulo)} aria-label={t.producto.verCodigos(product.titulo)}>
+                                    <Icono nombre='llave' />
+                                </Link>
+                            )
+                        }
+                        <Link to={`/products/${product._id}`} className='boton boton-icono'
+                              title={t.producto.editar(product.titulo)} aria-label={t.producto.editar(product.titulo)}>
+                            <Icono nombre='lapiz' />
+                        </Link>
+                        <button type='button' className='boton boton-icono' onClick={() => setBorrando(true)}
+                                title={t.producto.eliminar(product.titulo)} aria-label={t.producto.eliminar(product.titulo)}>
+                            <Icono nombre='basura' className='text-rojo' />
                         </button>
-                    </span>
-                </ToolTip>
+                    </div>
+                </div>
             </div>
-            )}
-            <div className="flex justify-center">
-                <img
-                    src={product.imagen}
-                    alt={product.titulo}
-                    width={200}
-                    height={200}
-                    className="max-h-50 object-contain flex my-2 py-2"
-                />
-            </div>
-            <div className="flex flex-wrap gap-2 my-2 text-xs">
-                <span className="bg-zinc-600 px-2 py-1 rounded">{labelOf(FORMATOS, product.formato)}</span>
-                {
-                    !isDigital && (
-                        <span className="bg-zinc-600 px-2 py-1 rounded">{labelOf(CONDICIONES, product.condicion)}</span>
-                    )
-                }
-                <span className="bg-zinc-600 px-2 py-1 rounded">{product.genero}</span>
-            </div>
-            <Description text={product.descripcion} className="my-2" />
-            {
-                product.condicion === 'seminuevo' && product.estadoDescripcion && (
-                    <p className="text-sm text-zinc-300 my-2">
-                        <span className="font-semibold">Estado:</span> {product.estadoDescripcion}
-                    </p>
-                )
-            }
-            <p className="text-slate-300 my-2">
-                Precio: {formatPrice(product.precio)}
-            </p>
-            <p className="text-slate-300 my-2">
-                {
-                    isAdmin
-                        ? (isDigital
-                            ? `Códigos disponibles: ${product.disponibles ?? 0}`
-                            : `Stock: ${product.stock}`)
-                        : (isSoldOut ? 'Agotado' : `Disponibles: ${maxAvailable(product)}`)
-                }
-            </p>
-        </div>
+            <ConfirmModal
+                danger
+                isOpen={borrando}
+                onClose={() => setBorrando(false)}
+                onConfirm={() => { setBorrando(false); deleteProduct(product._id); }}
+                title={t.producto.eliminarTitulo}
+                text={t.producto.eliminarTexto(product.titulo)}
+                btnAccept={t.comun.eliminar}
+            />
+        </article>
     )
 }
 
-export default ProductCard
+export default ProductCard;

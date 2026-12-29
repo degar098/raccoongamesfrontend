@@ -2,30 +2,30 @@ import { z } from 'zod';
 
 export const profileSchema = z.object({
     username: z
-        .string('Nombre de usuario requerido')
+        .string('requerido')
         .trim()
-        .min(5, 'El nombre de usuario debe tener al menos 5 caracteres')
-        .max(20, 'El nombre de usuario no puede tener más de 20 caracteres')
-        .regex(/^[a-zA-Z0-9_]+$/, 'El nombre de usuario solo puede contener letras, números y guion bajo'),
+        .min(5, 'usuarioCorto')
+        .max(20, 'usuarioLargo')
+        .regex(/^[a-zA-Z0-9_]+$/, 'usuarioFormato'),
 });
 
 export const passwordSchema = z.object({
     currentPassword: z
-        .string('Contraseña actual requerida')
-        .min(1, 'Contraseña actual requerida'),
+        .string('requerido')
+        .min(1, 'requerido'),
     newPassword: z
-        .string('Nueva contraseña requerida')
-        .min(6, 'La nueva contraseña debe tener al menos 6 caracteres')
-        .max(20, 'La nueva contraseña no puede tener más de 20 caracteres'),
+        .string('requerido')
+        .min(6, 'contrasenaCorta')
+        .max(20, 'contrasenaLarga'),
     confirm: z
-        .string('Confirma la nueva contraseña')
-        .min(1, 'Confirma la nueva contraseña'),
+        .string('requerido')
+        .min(1, 'requerido'),
 })
     .refine((data) => data.newPassword === data.confirm, {
-        message: 'Las contraseñas no coinciden',
+        message: 'noCoinciden',
         path: ['confirm']
     })
     .refine((data) => data.newPassword !== data.currentPassword, {
-        message: 'La nueva contraseña debe ser diferente a la actual',
+        message: 'contrasenaIgual',
         path: ['newPassword']
     });

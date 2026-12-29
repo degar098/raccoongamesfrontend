@@ -1,32 +1,36 @@
 import { z } from 'zod';
 
 export const productSchema = z.object({
-    titulo: z.string('Título del producto requerido')
+    titulo: z.string('requerido')
             .trim()
-            .min(1, 'Título del producto requerido'),
-    descripcion: z.string('Descripción del producto requerida')
+            .min(1, 'requerido'),
+    descripcion: z.string('requerido')
             .trim()
-            .min(1, 'Descripción del producto requerida'),
-    plataforma: z.enum(['steam', 'playstation', 'xbox', 'nintendo'], 'Selecciona una plataforma'),
-    genero: z.string('Género del producto requerido')
+            .min(1, 'requerido'),
+    plataforma: z.enum(['steam', 'playstation', 'xbox', 'nintendo'], 'opcion'),
+    genero: z.string('requerido')
             .trim()
-            .min(1, 'Género del producto requerido'),
-    formato: z.enum(['fisico', 'digital'], 'Selecciona un formato'),
-    condicion: z.enum(['nuevo', 'seminuevo'], 'Selecciona una condición'),
+            .min(1, 'requerido'),
+    formato: z.enum(['fisico', 'digital'], 'opcion'),
+    condicion: z.enum(['nuevo', 'seminuevo'], 'opcion'),
     estadoDescripcion: z.string().trim().optional(),
-    precio: z.number('Precio del producto requerido')
-            .positive('El precio debe ser mayor a 0'),
-    stock: z.number('El stock debe ser un número')
-            .int('El stock debe ser un número entero')
-            .min(0, 'El stock no puede ser negativo'),
+    precio: z.number('precio')
+            .positive('precio'),
+    stock: z.number('existencias')
+            .int('existencias')
+            .min(0, 'existencias'),
 })
     .superRefine((data, ctx) => {
+        if(data.plataforma === 'steam' && data.formato !== 'digital'){
+            ctx.addIssue({ code: 'custom', path: ['plataforma'],
+                message: 'steamDigital' });
+        }
         if(data.formato === 'digital' && data.condicion === 'seminuevo'){
             ctx.addIssue({ code: 'custom', path: ['condicion'],
-                message: 'Un juego digital no puede ser seminuevo' });
+                message: 'digitalUsado' });
         }
         if(data.condicion === 'seminuevo' && !data.estadoDescripcion){
             ctx.addIssue({ code: 'custom', path: ['estadoDescripcion'],
-                message: 'Describe el estado del juego seminuevo' });
+                message: 'estadoUsado' });
         }
     });
